@@ -1,0 +1,247 @@
+<div class="roulette-scene" data-roulette-scene data-renderer="static" data-motion="paused" aria-hidden="true">
+  <svg class="roulette-scene-fallback" viewBox="0 0 520 390" fill="none">
+    <g stroke="#f2eee5" fill="#315caa">
+      <g transform="translate(90 85) rotate(-25)"><ellipse rx="34" ry="27" stroke-width="7" stroke-dasharray="10 12"/><ellipse rx="23" ry="18" fill="#132543"/></g>
+      <g transform="translate(430 95) rotate(25)"><ellipse rx="34" ry="27" stroke-width="7" stroke-dasharray="10 12"/><ellipse rx="23" ry="18" fill="#132543"/></g>
+      <g transform="translate(275 48) rotate(-10)"><ellipse rx="34" ry="27" stroke-width="7" stroke-dasharray="10 12"/><ellipse rx="23" ry="18" fill="#132543"/></g>
+      <ellipse cx="260" cy="240" rx="175" ry="102" stroke-width="5"/>
+      <ellipse cx="260" cy="230" rx="150" ry="81" fill="#132543" stroke="#91aff0"/>
+      <ellipse cx="260" cy="230" rx="117" ry="63" stroke-width="20" stroke-dasharray="4 15"/>
+      <ellipse cx="260" cy="229" rx="86" ry="46"/>
+      <path d="M260 185v44m-25-35h50" stroke-width="5"/>
+      <circle cx="380" cy="203" r="7" fill="#f2eee5"/>
+    </g>
+  </svg></div>
+
+<script>
+  for (const host of document.querySelectorAll('[data-roulette-scene]')) {
+    if (!(host instanceof HTMLElement)) continue;
+    const start = async () => {
+      let renderer;
+      let scene;
+      let frame = 0;
+      let stopped = false;
+      const resources = new Set();
+      const dispose = () => {
+        cancelAnimationFrame(frame);
+        for (const resource of resources) resource.dispose();
+        resources.clear();
+        if (renderer && 'dispose' in renderer) renderer.dispose();
+      };
+      try {
+        const THREE = await import('three');
+        if (!host.isConnected) return;
+        scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-3.6, 3.6, 2.7, -2.7, 0.1, 50);
+        camera.position.set(0, 5.5, 8);
+        camera.lookAt(0, 0, 0);
+        let usingSvg = false;
+        try {
+          renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        } catch (error) {
+          console.warn('Roulette WebGL unavailable; using the SVG renderer.', error);
+          const { SVGRenderer } = await import('three/addons/renderers/SVGRenderer.js');
+          renderer = new SVGRenderer();
+          renderer.setClearColor(0x0b101b);
+          usingSvg = true;
+        }
+        const material = (color, glowing = false) => {
+          const result = usingSvg || glowing
+            ? new THREE.MeshBasicMaterial({ color })
+            : new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.35 });
+          resources.add(result);
+          return result;
+        };
+        const navy = material(0x132543);
+        const blue = material(0x315caa);
+        const pale = material(0x91aff0);
+        const ivory = material(0xf2eee5);
+        const mesh = (geometry, finish, parent, x = 0, y = 0, z = 0) => {
+          resources.add(geometry);
+          const object = new THREE.Mesh(geometry, finish);
+          object.position.set(x, y, z);
+          parent.add(object);
+          return object;
+        };
+        const wheel = new THREE.Group();
+        wheel.position.y = -0.35;
+        scene.add(wheel);
+        mesh(new THREE.CylinderGeometry(1.72, 1.62, 0.25, 64), blue, wheel);
+        mesh(new THREE.CylinderGeometry(1.52, 1.52, 0.07, 64), navy, wheel, 0, 0.16);
+        const ring = (radius, tube, finish, y, parent = wheel) => {
+          const object = mesh(new THREE.TorusGeometry(radius, tube, 8, 64), finish, parent, 0, y);
+          object.rotation.x = Math.PI / 2;
+          return object;
+        };
+        ring(1.65, 0.055, ivory, 0.16);
+        ring(1.45, 0.024, pale, 0.22);
+        const rotor = new THREE.Group();
+        wheel.add(rotor);
+        mesh(new THREE.ConeGeometry(0.93, 0.35, 48), blue, rotor, 0, 0.27);
+        ring(0.97, 0.035, ivory, 0.23, rotor);
+        // Alternating blue pockets hint at roulette without tiny unreadable numbers.
+        for (let i = 0; i < 38; i++) {
+          const angle = i * Math.PI * 2 / 38;
+          const shape = new THREE.Shape();
+          shape.absarc(0, 0, 1.36, -0.067, 0.067, false);
+          shape.absarc(0, 0, 1.02, 0.067, -0.067, true);
+          shape.closePath();
+          const geometry = new THREE.ExtrudeGeometry(shape, {depth:0.035, bevelEnabled:false, curveSegments:3});
+          geometry.rotateX(-Math.PI / 2);
+          const pocket = mesh(geometry, i === 0 || i === 19 ? pale : i % 2 ? blue : navy, rotor, 0, 0.23);
+          pocket.rotation.y = angle;
+          const divider = mesh(new THREE.BoxGeometry(0.015, 0.05, 0.35), ivory, rotor, Math.sin(angle) * 1.19, 0.26, Math.cos(angle) * 1.19);
+          divider.rotation.y = angle;
+        }
+        mesh(new THREE.CylinderGeometry(0.11, 0.16, 0.28, 16), ivory, rotor, 0, 0.49);
+        mesh(new THREE.SphereGeometry(0.12, 16, 10), ivory, rotor, 0, 0.67);
+        for (const angle of [0, Math.PI / 2]) {
+          const handle = mesh(new THREE.BoxGeometry(0.66, 0.045, 0.06), ivory, rotor, 0, 0.6);
+          handle.rotation.y = angle;
+        }
+        const ball = mesh(new THREE.SphereGeometry(0.075, 16, 12), ivory, wheel, 1.5, 0.29, 0);
+        const chipGeometry = new THREE.CylinderGeometry(0.45, 0.45, 0.1, 40);
+        const centerGeometry = new THREE.CylinderGeometry(0.32, 0.32, 0.115, 40);
+        const stripeShape = new THREE.Shape();
+        stripeShape.absarc(0, 0, 0.452, -0.12, 0.12, false);
+        stripeShape.absarc(0, 0, 0.35, 0.12, -0.12, true);
+        stripeShape.closePath();
+        const stripeGeometry = new THREE.ExtrudeGeometry(stripeShape, {depth:0.12, bevelEnabled:false, curveSegments:3});
+        stripeGeometry.rotateX(-Math.PI / 2);
+        stripeGeometry.translate(0, -0.06, 0);
+        const chipPositions = [[-2.02, 1.2, -0.8], [1.95, 0.95, -1.1], [0.5, 1.3, -0.8]];
+        const chips = chipPositions.map(([x, y, z], index) => {
+          const chip = new THREE.Group();
+          chip.position.set(x, y, z);
+          scene.add(chip);
+          mesh(chipGeometry, blue, chip);
+          mesh(centerGeometry, navy, chip);
+          for (let i = 0; i < 10; i++) {
+            const stripe = mesh(stripeGeometry, ivory, chip);
+            stripe.rotation.y = i * Math.PI * 2 / 10;
+          }
+          for (const side of [-1, 1]) ring(0.333, 0.017, ivory, side * 0.062, chip);
+          chip.rotation.set(0.85 + index * 0.2, index * 0.6, -0.25 + index * 0.25);
+          return chip;
+        });
+        scene.add(new THREE.AmbientLight(0xcbdcff, 2));
+        const key = new THREE.DirectionalLight(0xe1eaff, 3.5);
+        key.position.set(-3, 5, 6);
+        scene.add(key);
+        const fill = new THREE.DirectionalLight(0x638fff, 2);
+        fill.position.set(3, 1, -4);
+        scene.add(fill);
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let visible = false;
+        let elapsed = 0;
+        let lastTime = 0;
+        const render = () => renderer.render(scene, camera);
+        const fail = (error) => {
+          stopped = true;
+          host.classList.remove('is-ready');
+          host.dataset.renderer = 'static';
+          host.dataset.motion = 'paused';
+          dispose();
+          console.warn('Unable to render the portfolio roulette-scene; showing static artwork.', error);
+        };
+        const pose = () => {
+          const time = reducedMotion.matches ? 0 : elapsed;
+          rotor.rotation.y = time * 0.32;
+          ball.position.set(Math.cos(-time * 1.1 + 0.6) * 1.5, 0.29, Math.sin(-time * 1.1 + 0.6) * 1.5);
+          chips.forEach((chip, index) => {
+            chip.position.y = chipPositions[index][1] + Math.sin(time * 0.65 + index * 2) * (reducedMotion.matches ? 0 : 0.12);
+            chip.rotation.y = index * 0.6 + time * (0.12 + index * 0.025);
+            chip.rotation.z = -0.25 + index * 0.25 + Math.sin(time * 0.45 + index) * (reducedMotion.matches ? 0 : 0.08);
+          });
+        };        const resize = () => {
+          if (stopped) return;
+          try {
+            const { width, height } = host.getBoundingClientRect();
+            if (!width || !height) return;
+            const aspect = width / height;
+            const halfHeight = Math.max(2.15, 3 / aspect);
+            camera.left = -halfHeight * aspect;
+            camera.right = halfHeight * aspect;
+            camera.top = halfHeight;
+            camera.bottom = -halfHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            render();
+          } catch (error) { fail(error); }
+        };
+        const animate = (time) => {
+          if (stopped) return;
+          try {
+            elapsed += lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+            lastTime = time;
+            pose();
+            render();
+            frame = requestAnimationFrame(animate);
+          } catch (error) { fail(error); }
+        };
+        const updateMotion = () => {
+          cancelAnimationFrame(frame);
+          if (stopped) return;
+          lastTime = 0;
+          const running = visible && !document.hidden && !reducedMotion.matches;
+          host.dataset.motion = reducedMotion.matches ? 'reduced' : running ? 'running' : 'paused';
+          pose();
+          try { render(); } catch (error) { fail(error); return; }
+          if (running) frame = requestAnimationFrame(animate);
+        };
+        host.append(renderer.domElement);
+        resize();
+        if (stopped) return;
+        host.dataset.renderer = usingSvg ? 'svg' : 'webgl';
+        host.classList.add('is-ready');
+        const sizeObserver = new ResizeObserver(resize);
+        sizeObserver.observe(host);
+        const visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          updateMotion();
+        });
+        visibilityObserver.observe(host);
+        reducedMotion.addEventListener('change', updateMotion);
+        document.addEventListener('visibilitychange', updateMotion);
+        renderer.domElement.addEventListener('webglcontextlost', (event) => {
+          event.preventDefault();
+          fail(new Error('Roulette WebGL context lost.'));
+        }, { once: true });
+        updateMotion();
+        window.addEventListener('pagehide', (event) => {
+          if (event.persisted) return;
+          stopped = true;
+          sizeObserver.disconnect();
+          visibilityObserver.disconnect();
+          reducedMotion.removeEventListener('change', updateMotion);
+          document.removeEventListener('visibilitychange', updateMotion);
+          dispose();
+        }, { once: true });
+      } catch (error) {
+        stopped = true;
+        dispose();
+        host.classList.remove('is-ready');
+        host.dataset.renderer = 'static';
+        host.dataset.motion = 'paused';
+        console.warn('Unable to initialize the portfolio roulette-scene; showing static artwork.', error);
+      }
+    };
+    const loader = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loader.disconnect();
+      void start();
+    });
+    loader.observe(host);
+  }
+</script>
+
+<style>
+  .roulette-scene { width: 100%; min-width: 0; height: 420px; position: relative; pointer-events: none; }
+  .roulette-scene-fallback { width: 100%; height: 100%; }
+  .roulette-scene.is-ready .roulette-scene-fallback { display: none; }
+  .roulette-scene :global(canvas), .roulette-scene :global(svg:not(.roulette-scene-fallback)) { display: block; width: 100%; height: 100%; background: transparent !important; }
+  .roulette-scene:not(.is-ready) :global(canvas), .roulette-scene:not(.is-ready) :global(svg:not(.roulette-scene-fallback)) { display: none; }
+  @media (max-width: 760px) { .roulette-scene { height: 310px; } }
+</style>
+

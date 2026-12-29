@@ -1,0 +1,436 @@
+---
+import PreviewFallback from './PreviewFallback.astro';
+import GameWizardFallback from './GameWizardFallback.astro';
+import BlockWizardFallback from './BlockWizardFallback.astro';
+const { shape, renderMode = 'auto', motion = 'rock', motionSeed = 0 } = Astro.props;
+const previewShapes = ['wolf-moon-trio','wolf-moon-sitting','wolf-moon-pack','sword','shield','potion','arcade','retro-console','wolf-standing','wolf-sitting','wolf-howling','wolf-leaping','moon-study','ringed-world','solar-system','binary-stars','constellation','comet','school-shark','school-shield'];
+---
+<div class="interest-model" data-interest-model data-model={shape} data-render-mode={renderMode} data-rotation={motion} data-motion-seed={motionSeed} data-renderer="static" data-motion="paused" aria-hidden="true">
+  <svg class="interest-model-fallback" viewBox="0 0 240 180" fill="none" stroke="#a8c0ff" stroke-width="2">
+    {shape === 'mirror-wizard' && <GameWizardFallback />}
+    {shape === 'last-stand-wizard' && <BlockWizardFallback />}
+    {(previewShapes.includes(shape) || shape === 'wolf' || shape.startsWith('wolf-option-') || shape.startsWith('logo-') || ['samus','bonfire','minecraft','minecraft-classic','handheld','handheld-v2','faceted-moon'].includes(shape)) && <PreviewFallback shape={shape} />}
+    {['triforce','snack','cross','church','robot','blender'].includes(shape) && <g><path d={shape === 'triforce' ? 'M120 28 64 126h112ZM92 77h56l-28 49Z' : shape === 'cross' ? 'M110 25h20v37h40v20h-40v74h-20V82H70V62h40Z' : shape === 'church' ? 'M60 145V85l60-45 60 45v60ZM120 12v28m-10-18h20M107 145v-35h26v35' : shape === 'handheld' ? 'M65 30h110v60H65ZM60 95h120v60H60ZM80 40h80v40H80ZM95 105h50v40H95ZM72 115v22m-10-11h20' : shape === 'robot' ? 'M85 45h70v55H85ZM95 105h50v40H95ZM70 110v30m100-30v30M105 150v15m30-15v15M120 30v15M100 65h8m24 0h8M105 85h30' : shape === 'snack' ? 'M55 90c0-60 90-60 90 0ZM55 100h90v12H55ZM55 120h90v18H55ZM165 75v55m15-65v65M155 110h40l-5 35h-30Z' : 'M70 55l50-25 50 25v70l-50 25-50-25ZM70 55l50 25 50-25M120 80v70'} /></g>}
+    {shape === 'controller' && <g><path d="M69 58h102c22 0 36 64 16 69-17 5-23-24-34-24H87c-11 0-17 29-34 24-20-5-6-69 16-69Z" fill="#24436b" fill-opacity=".3" /><path d="M70 73v27m-13-14h27" /><circle cx="163" cy="78" r="5" /><circle cx="176" cy="91" r="5" /></g>}
+    {shape === 'technology' && <g transform="translate(5 12) scale(.9)"><path d="M50 26h120v76H50ZM57 33h106v62H57ZM107 102v24m-25 0h50M181 42h31v95h-31ZM188 50h17v79h-17" /><circle cx="197" cy="75" r="6" /><circle cx="197" cy="100" r="6" /><g transform="translate(-8 18) scale(.38)"><path d="M25 45h55v40H25ZM32 91h41v40H32ZM19 94v32m68-32v32M40 135v18m25-18v18M52 29v16M42 63h3m16 0h3M43 76h18" /><circle cx="52" cy="26" r="3" stroke="#f1d47c" /></g><g transform="translate(-5 86) scale(.45)"><rect x="72" y="42" width="96" height="96" fill="#24436b" fill-opacity=".3" /><rect x="95" y="65" width="50" height="50" />{[85,108,131,154].map(x => <path d={`M${x} 26v16m0 96v16M56 ${x-10}h16m96 0h16`} />)}</g></g>}
+    {shape === 'faith' && <path d="M110 25h20v37h40v20h-40v74h-20V82H70V62h40Z" fill="#f2eee5" stroke="#f2eee5" />}
+    {shape === 'faith' && <g stroke="#a8c0ff" stroke-width="1.2"><path d="M23 112V78h46v34Z" fill="#e6e3d9" /><path d="m19 78 27-23 27 23Z" fill="#43639a" /><path d="M39 112V88h14v24M42 54V38m-6 6h12" /><rect x="178" y="72" width="42" height="57" rx="2" fill="#426198" /><path d="M182 126h36M199 84v29m-9-20h18" stroke="#f2eee5" /></g>}
+    {shape === 'space' && <g><circle cx="120" cy="90" r="42" fill="#315caa" /><ellipse cx="120" cy="90" rx="78" ry="22" transform="rotate(-25 120 90)" stroke="#f2eee5" stroke-width="6" /></g>}
+    {shape === 'food' && <g stroke="none"><path d="M30 88c0-45 90-45 90 0Z" fill="#d9a35b" /><rect x="30" y="92" width="90" height="9" fill="#71a05b" /><rect x="30" y="105" width="90" height="12" fill="#634336" /><rect x="30" y="120" width="90" height="15" rx="6" fill="#d9a35b" /><path d="M153 56v57m15-67v67m15-53v53m14-63v63" stroke="#ffce50" stroke-width="10" /><path d="m145 99 8 43h44l9-43Z" fill="#b74840" /></g>}
+
+  </svg>
+</div>
+<script>
+  import { buildToolLogo } from '../scripts/buildToolLogo.js';
+  import { buildGameWizard } from '../scripts/buildGameWizard.js';
+  import { buildPreviewModel } from '../scripts/buildPreviewModel.js';
+  for (const host of document.querySelectorAll('[data-interest-model]')) {
+    if (!(host instanceof HTMLElement)) continue;
+    const start = async () => {
+      let renderer;
+      let scene;
+      let frame = 0;
+      let stopped = false;
+      const resources = new Set();
+      const dispose = () => {
+        cancelAnimationFrame(frame);
+        for (const resource of resources) resource.dispose();
+        resources.clear();
+        if (renderer && 'dispose' in renderer) renderer.dispose();
+      };
+      try {
+        const THREE = await import('three');
+        if (!host.isConnected) return;
+        scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-3.6, 3.6, 2.7, -2.7, 0.1, 50);
+        camera.position.set(3, 2.2, 6);
+        if (host.dataset.model?.startsWith('wolf-')) camera.position.set(2, 1.1, 7);
+        if (host.dataset.model?.startsWith('logo-') || host.dataset.model === 'samus') camera.position.set(1.2, .5, 7);
+        if (host.dataset.model === 'school-shark') camera.position.set(0, 0, 6);
+        if (host.dataset.model === 'mirror-wizard') camera.position.set(0, 0, 7);
+        if (host.dataset.model === 'faith') camera.position.set(0, 0, 7);
+        if (['school-shield', 'school-shark'].includes(host.dataset.model)) camera.zoom = 1.15;
+        camera.lookAt(0, 0, 0);
+        let usingSvg = false;
+        if (host.dataset.renderMode === 'svg') {
+          const { SVGRenderer } = await import('three/addons/renderers/SVGRenderer.js');
+          renderer = new SVGRenderer();
+          renderer.setClearColor(0x0b101b);
+          usingSvg = true;
+        } else try {
+          renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        } catch (error) {
+          console.warn('Interest model WebGL unavailable; using the SVG renderer.', error);
+          const { SVGRenderer } = await import('three/addons/renderers/SVGRenderer.js');
+          renderer = new SVGRenderer();
+          renderer.setClearColor(0x0b101b);
+          usingSvg = true;
+        }
+        const material = (color, glowing = false) => {
+          const result = usingSvg || glowing
+            ? new THREE.MeshBasicMaterial({ color })
+            : new THREE.MeshStandardMaterial({ color, roughness: 0.42, metalness: 0.35 });
+          resources.add(result);
+          return result;
+        };
+        const model = new THREE.Group();
+        scene.add(model);
+        const mesh = (geometry, finish, x = 0, y = 0, z = 0, outlined = false) => {
+          resources.add(geometry);
+          const object = new THREE.Mesh(geometry, finish);
+          object.position.set(x, y, z);
+          model.add(object);
+          if (outlined) {
+            const edges = new THREE.EdgesGeometry(geometry);
+            const edgeMaterial = new THREE.LineBasicMaterial({color:0xa8c0ff});
+            resources.add(edges); resources.add(edgeMaterial);
+            object.add(new THREE.LineSegments(edges, edgeMaterial));
+          }
+          return object;
+        };
+        const block = (w, h, d, finish, x = 0, y = 0, z = 0, outlined = false) => mesh(new THREE.BoxGeometry(w,h,d), finish,x,y,z,outlined);
+        const blue = material(0x315caa);
+        const navy = material(0x132543);
+        const ivory = material(0xf2eee5);
+        const ghost = material(0x547fbd);
+        ghost.transparent = true; ghost.opacity = 0.22; ghost.depthWrite = false;
+        const shape = host.dataset.model;
+        const wire = (geometry, color = 0xa8c0ff, triangles = false) => {
+          const lines = triangles ? new THREE.WireframeGeometry(geometry) : new THREE.EdgesGeometry(geometry, geometry.userData.edgeThreshold ?? 1);
+          const finish = new THREE.LineBasicMaterial({ color });
+          resources.add(geometry); resources.add(lines); resources.add(finish);
+          return new THREE.LineSegments(lines, finish);
+        };
+        const wireObject = (geometry, x = 0, y = 0, z = 0, color = 0xa8c0ff, triangles = false) => {
+          const object = wire(geometry, color, triangles);
+          object.position.set(x,y,z);
+          model.add(object);
+          return object;
+        };
+        const faceted = (geometry, finish, x = 0, y = 0, z = 0, color = 0x424953) => {
+          if ('flatShading' in finish) finish.flatShading = true;
+          finish.polygonOffset = true;
+          finish.polygonOffsetFactor = 1;
+          finish.polygonOffsetUnits = 1;
+          const object = mesh(geometry,finish,x,y,z);
+          object.add(wire(geometry,color,true));
+          return object;
+        };
+        const outlineBlock = (w,h,d,x=0,y=0,z=0,color=0xa8c0ff) => wireObject(new THREE.BoxGeometry(w,h,d),x,y,z,color);
+        if (await buildToolLogo(shape, { THREE, wireObject })) {
+          // Logo contours are shallow extruded wireframes.
+        } else if (buildGameWizard(shape, { THREE, wireObject })) {
+        } else if (buildPreviewModel(shape, { THREE, wireObject, outlineBlock, mesh, material })) {
+          // The preview builder registered its resources through wireObject.
+          if (shape === 'wolf-howling') model.scale.setScalar(.78);
+        } else if (shape === 'triforce') {
+          for (const [x,y] of [[0,.65],[-.6,-.39],[.6,-.39]]) {
+            const triangle = new THREE.Shape();
+            triangle.moveTo(0,.69); triangle.lineTo(-.6,-.35); triangle.lineTo(.6,-.35); triangle.closePath();
+            wireObject(new THREE.ExtrudeGeometry(triangle,{depth:.22,bevelEnabled:false}),x,y,-.11,0xf1d47c);
+          }
+        } else if (shape === 'snack') {
+          for (const [y,r,h] of [[-.65,.7,.18],[-.4,.72,.16],[-.18,.75,.09]]) wireObject(new THREE.CylinderGeometry(r,r,h,10),-.65,y,0,0xf2d39d);
+          wireObject(new THREE.SphereGeometry(.72,10,4,0,Math.PI*2,0,Math.PI/2),-.65,-.1,0,0xf2d39d).scale.y=.65;
+          outlineBlock(.8,.8,.65,1,-.35,0,0xf0a5a0);
+          for (let i=0;i<5;i++) outlineBlock(.12,.75+(i%2)*.2,.12,.71+i*.14,.35,0,0xf1d47c);
+        } else if (shape === 'cross') {
+          const cross = new THREE.Shape();
+          [[-.15,-1.15],[.15,-1.15],[.15,.35],[.75,.35],[.75,.65],[.15,.65],[.15,1.15],[-.15,1.15],[-.15,.65],[-.75,.65],[-.75,.35],[-.15,.35]].forEach(([x,y],i)=>i?cross.lineTo(x,y):cross.moveTo(x,y));
+          cross.closePath(); wireObject(new THREE.ExtrudeGeometry(cross,{depth:.2,bevelEnabled:false}),0,0,-.1,0xf2eee5);
+        } else if (shape === 'church') {
+          outlineBlock(1.9,1.2,1.4,0,-.4,0,0xf2eee5);
+          const roof=new THREE.CylinderGeometry(1.35,1.35,1.6,3,1); roof.rotateZ(Math.PI/2); roof.rotateY(Math.PI/2);
+          wireObject(roof,0,.25,0,0xa8c0ff);
+          outlineBlock(.55,1.7,.65,0,.05,.8,0xf2eee5);
+          wireObject(new THREE.ConeGeometry(.46,.6,4).rotateY(Math.PI/4),0,1.2,.8,0xf2eee5);
+          outlineBlock(.045,.45,.045,0,1.68,.8,0xf1d47c); outlineBlock(.25,.045,.045,0,1.74,.8,0xf1d47c);
+          outlineBlock(.3,.6,.025,0,-.7,1.14,0xa8c0ff);
+        } else if (shape === 'robot') {
+          outlineBlock(1.25,.85,.7,0,.6); outlineBlock(.9,.85,.65,0,-.35);
+          for(const x of [-.33,.33]) { wireObject(new THREE.SphereGeometry(.1,8,6),x,.68,.38,0xf2eee5); outlineBlock(.23,.45,.3,x,-1); }
+          for(const x of [-.72,.72]) { outlineBlock(.22,.65,.25,x,-.3); wireObject(new THREE.SphereGeometry(.15,6,4),x,-.72,0); }
+          outlineBlock(.4,.035,.035,0,.4,.38); outlineBlock(.04,.3,.04,0,1.16);
+          wireObject(new THREE.SphereGeometry(.09,6,4),0,1.36,0,0xf1d47c);
+        } else if (shape === 'blender') {
+          wireObject(new THREE.BoxGeometry(1.2,1.2,1.2),0,.2,0,0xf2bc82).rotation.y=.3;
+          wireObject(new THREE.TorusGeometry(1.25,.015,3,32),0,.2,0);
+          outlineBlock(2.9,.08,2,0,-.9,0);
+          for(const [x,z] of [[-1.15,-.7],[1.15,-.7],[-1.15,.7],[1.15,.7]]) wireObject(new THREE.SphereGeometry(.06,6,4),x,-.83,z,0xf2eee5);
+        } else if (shape === 'controller') {
+          const outline = new THREE.Shape();
+          outline.moveTo(-1.05,0.48);
+          outline.bezierCurveTo(-1.55,0.45,-1.75,-0.85,-1.2,-0.9);
+          outline.bezierCurveTo(-0.85,-0.93,-0.62,-0.35,-0.42,-0.25);
+          outline.lineTo(0.42,-0.25);
+          outline.bezierCurveTo(0.62,-0.35,0.85,-0.93,1.2,-0.9);
+          outline.bezierCurveTo(1.75,-0.85,1.55,0.45,1.05,0.48);
+          outline.closePath();
+          const geometry = new THREE.ExtrudeGeometry(outline, {depth:0.38, bevelEnabled:false, curveSegments:3});
+          geometry.translate(0,0,-0.19);
+          wireObject(geometry);
+          // One cross silhouette keeps the directional pad clean and uncluttered.
+          const pad = new THREE.Shape();
+          const padPoints = [[-.08,-.28],[.08,-.28],[.08,-.08],[.28,-.08],[.28,.08],[.08,.08],[.08,.28],[-.08,.28],[-.08,.08],[-.28,.08],[-.28,-.08],[-.08,-.08]];
+          padPoints.forEach(([x,y],i)=>i?pad.lineTo(x,y):pad.moveTo(x,y)); pad.closePath();
+          wireObject(new THREE.ExtrudeGeometry(pad,{depth:.04,bevelEnabled:false}),-.87,.07,.23);
+          for (let i=0;i<4;i++) {
+            const angle=i*Math.PI/2;
+            const button=wireObject(new THREE.CylinderGeometry(0.09,0.09,0.04,8),0.86+Math.cos(angle)*0.2,0.08+Math.sin(angle)*0.2,0.25);
+            button.rotation.x=Math.PI/2;
+          }
+          for (const x of [-0.43,0.43]) {
+            wireObject(new THREE.CylinderGeometry(.14,.14,.04,10).rotateX(Math.PI/2),x,-.19,.25);
+          }
+          wireObject(new THREE.BoxGeometry(.15,.04,.04),0,.18,.25);
+        } else if (shape === 'technology') {
+          block(1.75,1.5,0.4,ghost,0,0,0,true);
+          block(0.95,0.9,0.12,blue,0,0,0.04,true);
+          block(0.56,0.5,0.05,navy,0,0,0.13,true);
+          for (let i=0;i<6;i++) {
+            const pos=-0.62+i*0.25;
+            for(const side of [-1,1]) {
+              block(0.08,0.28,0.08,ivory,pos,side*0.92,0);
+              block(0.28,0.08,0.08,ivory,side*1.02,pos,0);
+            }
+          }
+          for(const side of [-1,1]) block(0.26,0.035,0.03,ivory,side*0.67,0,0.23);
+          // Preserve the chip, reduced into the foreground of a desktop setup.
+          for(const child of [...model.children]) { child.scale.multiplyScalar(.48); child.position.multiplyScalar(.48); child.position.add(new THREE.Vector3(-.95,-.55,.6)); }
+          outlineBlock(2.05,1.25,.14,-.15,.55,-.35,0xcbd5e4);
+          outlineBlock(1.82,1.02,.025,-.15,.55,-.26,0x759fe4);
+          outlineBlock(.14,.5,.16,-.15,-.31,-.35,0xcbd5e4);
+          outlineBlock(.95,.07,.5,-.15,-.58,-.25,0xcbd5e4);
+          outlineBlock(.68,1.75,.75,1.3,.02,-.1,0xb8ceff);
+          outlineBlock(.48,1.5,.025,1.3,.02,.29,0x7297d2);
+          for(const y of [-.3,.28]) wireObject(new THREE.TorusGeometry(.15,.012,3,12),1.3,y,.32,0x91b5ff);
+          wireObject(new THREE.SphereGeometry(.035,6,4),1.3,.65,.32,0xf2eee5);
+          const setupParts=new Set(model.children);
+          outlineBlock(1.25,.85,.7,0,.6); outlineBlock(.9,.85,.65,0,-.35);
+          for(const x of [-.33,.33]) { wireObject(new THREE.SphereGeometry(.1,8,6),x,.68,.38,0xf2eee5); outlineBlock(.23,.45,.3,x,-1); }
+          for(const x of [-.72,.72]) { outlineBlock(.22,.65,.25,x,-.3); wireObject(new THREE.SphereGeometry(.15,6,4),x,-.72,0); }
+          outlineBlock(.4,.035,.035,0,.4,.38); outlineBlock(.04,.3,.04,0,1.16);
+          wireObject(new THREE.SphereGeometry(.09,6,4),0,1.36,0,0xf1d47c);
+          for(const child of model.children) if(!setupParts.has(child)) {
+            child.scale.multiplyScalar(.38);
+            child.position.multiplyScalar(.38).add(new THREE.Vector3(-1.65,.42,0));
+          }
+        } else if (shape === 'faith') {
+          // A single extruded silhouette avoids overlapping faces at the joint.
+          const cross=new THREE.Shape();
+          const points=[[-0.16,-1.2],[0.16,-1.2],[0.16,0.4],[0.78,0.4],[0.78,0.72],[0.16,0.72],[0.16,1.2],[-0.16,1.2],[-0.16,0.72],[-0.78,0.72],[-0.78,0.4],[-0.16,0.4]];
+          points.forEach(([x,y],i)=>i?cross.lineTo(x,y):cross.moveTo(x,y)); cross.closePath();
+          const geometry=new THREE.ExtrudeGeometry(cross,{depth:0.22,bevelEnabled:true,bevelThickness:0.025,bevelSize:0.025,bevelSegments:2});
+          geometry.translate(0,0,-0.11);
+          mesh(geometry,ivory,0,0,0,true);
+          // Small solid church to the left and an ivory-paged Bible to the right.
+          block(.72,.64,.55,ivory,-1.22,-.48,0,true);
+          const roofShape=new THREE.Shape();
+          roofShape.moveTo(-.43,0);roofShape.lineTo(0,.4);roofShape.lineTo(.43,0);roofShape.closePath();
+          const roofGeometry=new THREE.ExtrudeGeometry(roofShape,{depth:.65,bevelEnabled:false});
+          roofGeometry.translate(-1.22,-.15,-.325);
+          mesh(roofGeometry,blue);
+          block(.16,.29,.025,navy,-1.22,-.655,.29);
+          wireObject(new THREE.TorusGeometry(.065,.012,3,12),-1.22,-.25,.3,0x92b1e6);
+          block(.025,.24,.025,ivory,-1.22,.38,0);
+          block(.13,.025,.025,ivory,-1.22,.42,0);
+          block(.64,.88,.17,navy,1.18,-.35,.08,true);
+          block(.57,.78,.12,ivory,1.19,-.35,.1);
+          block(.66,.91,.035,blue,1.18,-.35,.19,true);
+          block(.035,.34,.018,ivory,1.18,-.3,.22);
+          block(.22,.035,.018,ivory,1.18,-.22,.22);
+          block(.06,.27,.02,material(0xd8b969),1.35,-.85,.12);
+        } else if (shape === 'space') {
+          wireObject(new THREE.IcosahedronGeometry(.72,1),0,0,0,0xa8c0ff,true);
+          const ring=wireObject(new THREE.TorusGeometry(1.18,0.07,4,24),0,0,0,0xf2eee5);
+          ring.rotation.set(1.16,0.15,-0.25);
+          wireObject(new THREE.IcosahedronGeometry(.12,0),1.48,.85,-.25,0xf2eee5,true);
+        } else if (shape === 'food') {
+          const bun=material(0xd9a35b), cheese=material(0xffce50), lettuce=material(0x71a05b), tomato=material(0xc85140), patty=material(0x634336);
+          const burgerX=-0.65;
+          faceted(new THREE.CylinderGeometry(0.71,0.66,0.2,10),bun,burgerX,-0.55,0,0x9f713d);
+          faceted(new THREE.CylinderGeometry(0.67,0.67,0.18,10),patty,burgerX,-0.36,0,0x493025);
+          faceted(new THREE.BoxGeometry(1.38,.055,1.24),cheese,burgerX,-.24,0,0xc09435);
+          faceted(new THREE.CylinderGeometry(0.7,0.7,0.075,10),tomato,burgerX,-0.16,0,0x963a30);
+          const greens=faceted(new THREE.CylinderGeometry(0.75,0.68,0.08,8),lettuce,burgerX,-0.07,0,0x45673a); greens.rotation.y=0.13;
+          const top=faceted(new THREE.SphereGeometry(0.72,10,4,0,Math.PI*2,0,Math.PI/2),bun,burgerX,0,0,0x9f713d); top.scale.y=0.65;
+          for(let i=0;i<11;i++) {
+            const angle=i*2.4, radius=0.16+(i%4)*0.115;
+            const seed=mesh(new THREE.SphereGeometry(0.024,6,4),ivory,burgerX+Math.cos(angle)*radius,0.47*Math.sqrt(1-radius*radius/0.52)+0.01,Math.sin(angle)*radius);
+            seed.scale.set(1.7,0.5,0.8);
+          }
+          const redCarton=material(0xb74840),darkRed=material(0x8f3034);
+          // Open carton: separate front/back and sides keep the fries visible.
+          const panel=(points,z,finish)=>{
+            const outline=new THREE.Shape();points.forEach(([x,y],i)=>i?outline.lineTo(x,y):outline.moveTo(x,y));outline.closePath();
+            return faceted(new THREE.ExtrudeGeometry(outline,{depth:.035,bevelEnabled:false}),finish,.9,-.2,z,0x7e302b);
+          };
+          panel([[-.36,-.4],[.36,-.4],[.47,.4],[-.47,.4]],-.36,darkRed);
+          for(let row=0;row<3;row++) for(let col=0;col<4;col++) {
+            const i=row*4+col,height=.72+((i*7)%5)*.075;
+            const fry=faceted(new THREE.BoxGeometry(.115,height,.115),material([0xffce50,0xf0bb42,0xe5aa38][i%3]),.61+col*.19,.12+height/2,-.24+row*.19,0xc09435);
+            fry.rotation.z=(col-1.5)*.055;fry.rotation.x=(row-1)*.055;
+          }
+          for(const side of [-1,1]) {
+            const wall=faceted(new THREE.BoxGeometry(.035,.8,.68),redCarton,.9+side*.405,-.2,0,0x7e302b);wall.rotation.z=-side*.12;
+          }
+          panel([[-.36,-.4],[.36,-.4],[.47,.4],[.27,.34],[.12,.18],[-.12,.18],[-.27,.34],[-.47,.4]],.32,redCarton);
+          block(.23,.18,.025,ivory,.9,-.25,.37);
+        }
+        if (!host.isConnected) { dispose(); return; }
+        scene.add(new THREE.AmbientLight(0xcbdcff, 2));
+        const key=new THREE.DirectionalLight(0xe1eaff,3.5); key.position.set(-3,5,6); scene.add(key);
+        const fill=new THREE.DirectionalLight(0x638fff,1.5); fill.position.set(3,1,-4); scene.add(fill);
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let visible = false;
+        let elapsed = 0;
+        let lastTime = 0;
+        const render = () => renderer.render(scene, camera);
+        const fail = (error) => {
+          stopped = true;
+          host.classList.remove('is-ready');
+          host.dataset.renderer = 'static';
+          host.dataset.motion = 'paused';
+          dispose();
+          console.warn('Unable to render the portfolio interest-model; showing static artwork.', error);
+        };
+        const tiltSeed = Number(host.dataset.motionSeed) || 0;
+        const tiltPhase = tiltSeed * 2.3999632297;
+        const tiltSpeed = .22 + ((tiltSeed * 7) % 11) * .025;
+        const tiltAmplitude = .16 + ((tiltSeed * 3) % 7) * .02;
+        const pose = () => {
+          const time = reducedMotion.matches || host.dataset.rotation === 'still' ? 0 : elapsed;
+          model.rotation.y = (shape === 'wolf' ? -0.45 : -0.15) + Math.sin(time*0.45)*0.2;
+          if (shape === 'mirror-wizard') model.rotation.y = 0;
+          if(shape === 'faith') {
+            model.rotation.set(.2,Math.sin(time*.3)*.2,0);
+          }
+          if (host.dataset.rotation === 'spin') {
+            model.rotation.y = -.15 + time * .24;
+            model.rotation.z = Math.sin(time * .2) * .12;
+          }
+          if (host.dataset.rotation === 'tilt') {
+            model.rotation.y = -.12 + (reducedMotion.matches ? 0 : Math.sin(time * tiltSpeed + tiltPhase) * tiltAmplitude);
+            model.rotation.x = reducedMotion.matches ? 0 : Math.sin(time * tiltSpeed * .63 + tiltPhase) * .05;
+            model.rotation.z = 0;
+          }
+          model.position.y = Math.sin(time*0.65)*0.06;
+          if(shape === 'faith') model.position.y=0;
+          if(host.dataset.rotation === 'moon-breath') {
+            model.rotation.set(0,-.15,0);model.position.y=0;
+            for(const object of model.children) {
+              if(object.userData.moonTurn) object.rotation.y=reducedMotion.matches?0:time*(Math.PI*2/50);
+              const rest=object.userData.breathRest;
+              if(rest) {
+                const position=object.geometry.attributes.position,base=object.userData.breathBase;
+                const amount=reducedMotion.matches?0:Math.sin(time*1.35+object.userData.breathPhase)*.0525;
+                for(let i=0;i<position.count;i++) position.setY(i,rest[i*3+1]+(rest[i*3+1]-base)*amount);
+                position.needsUpdate=true;
+                object.geometry.computeBoundingSphere();
+              }
+            }
+          }
+          if(host.dataset.rotation === 'gentle') {
+            model.rotation.y = -.15 + Math.sin(time*.3)*.1;
+            model.rotation.x = 0;
+            model.rotation.z = 0;
+            model.position.y = Math.sin(time*.35)*.025;
+          }
+        };        const resize = () => {
+          if (stopped) return;
+          try {
+            const { width, height } = host.getBoundingClientRect();
+            if (!width || !height) return;
+            const aspect = width / height;
+            const schoolModel = shape === 'school-shield' || shape === 'school-shark';
+            const halfHeight = schoolModel
+              ? Math.max(1.75, 2 / aspect)
+              : Math.max(1.65, 1.85 / aspect);
+            camera.left = -halfHeight * aspect;
+            camera.right = halfHeight * aspect;
+            camera.top = halfHeight;
+            camera.bottom = -halfHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            render();
+          } catch (error) { fail(error); }
+        };
+        const animate = (time) => {
+          if (stopped) return;
+          try {
+            elapsed += lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+            lastTime = time;
+            pose();
+            render();
+            frame = requestAnimationFrame(animate);
+          } catch (error) { fail(error); }
+        };
+        const updateMotion = () => {
+          cancelAnimationFrame(frame);
+          if (stopped) return;
+          lastTime = 0;
+          const running = visible && !document.hidden && !reducedMotion.matches && host.dataset.rotation !== 'still';
+          host.dataset.motion = reducedMotion.matches ? 'reduced' : running ? 'running' : 'paused';
+          pose();
+          try { render(); } catch (error) { fail(error); return; }
+          if (running) frame = requestAnimationFrame(animate);
+        };
+        host.append(renderer.domElement);
+        resize();
+        if (stopped) return;
+        host.dataset.renderer = usingSvg ? 'svg' : 'webgl';
+        host.classList.add('is-ready');
+        const sizeObserver = new ResizeObserver(resize);
+        sizeObserver.observe(host);
+        const visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          updateMotion();
+        });
+        visibilityObserver.observe(host);
+        reducedMotion.addEventListener('change', updateMotion);
+        document.addEventListener('visibilitychange', updateMotion);
+        renderer.domElement.addEventListener('webglcontextlost', (event) => {
+          event.preventDefault();
+          fail(new Error('Interest model WebGL context lost.'));
+        }, { once: true });
+        updateMotion();
+        window.addEventListener('pagehide', (event) => {
+          if (event.persisted) return;
+          stopped = true;
+          sizeObserver.disconnect();
+          visibilityObserver.disconnect();
+          reducedMotion.removeEventListener('change', updateMotion);
+          document.removeEventListener('visibilitychange', updateMotion);
+          dispose();
+        }, { once: true });
+      } catch (error) {
+        stopped = true;
+        dispose();
+        host.classList.remove('is-ready');
+        host.dataset.renderer = 'static';
+        host.dataset.motion = 'paused';
+        console.warn('Unable to initialize the portfolio interest-model; showing static artwork.', error);
+      }
+    };
+    const loader = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loader.disconnect();
+      void start();
+    });
+    loader.observe(host);
+  }
+</script>
+
+<style>
+  .interest-model { width: 100%; min-width: 0; height: 185px; position: relative; pointer-events: none; }
+  .interest-model[data-model="wolf-moon-trio"][data-rotation="moon-breath"] { height:250px; }
+  .interest-model[data-model^="school-"] { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .interest-model-fallback { width: 100%; height: 100%; }
+  .interest-model.is-ready .interest-model-fallback { display: none; }
+  .interest-model :global(canvas), .interest-model :global(svg:not(.interest-model-fallback)) { display: block; width: 100%; height: 100%; background: transparent !important; }
+  .interest-model:not(.is-ready) :global(canvas), .interest-model:not(.is-ready) :global(svg:not(.interest-model-fallback)) { display: none; }
+  @media (max-width: 760px) { .interest-model { height: 185px; } }
+</style>
+
+

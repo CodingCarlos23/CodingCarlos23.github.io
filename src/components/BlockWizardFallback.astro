@@ -1,0 +1,13 @@
+---
+import { lastStandWizardBlocks } from '../scripts/lastStandWizard.js';
+const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+const signs = [[-1,-1,-1],[1,-1,-1],[1,1,-1],[-1,1,-1],[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]];
+const outlines = lastStandWizardBlocks.map(({ size, position, color }) => {
+  const corners = signs.map(sign => {
+    const [x,y,z] = position.map((value, axis) => value + sign[axis] * size[axis] / 2);
+    return [120 + x * 43 - z * 20, 91 - y * 43 + (x + z) * 8];
+  });
+  return { color, path: edges.map(([start,end]) => `M${corners[start].join(' ')}L${corners[end].join(' ')}`).join('') };
+});
+---
+<g stroke-width="1" stroke-linejoin="round">{outlines.map(({ color, path }) => <path d={path} stroke={color} />)}</g>

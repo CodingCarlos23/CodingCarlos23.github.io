@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101a18">
+  <meta name="description" content="An American roulette odds and payout calculator.">
+  <title>Roulette Odds Calculator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script src="roulette.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Roulette Odds Calculator home"><span class="brand-mark">R</span><span>ROULETTE <span class="brand-light">/ ODDS CALCULATOR</span></span></a>
+      <h1 class="header-quote">Make your bet. <em>Know the odds.</em></h1>
+      <span class="table-label"><span class="live-dot"></span> AMERICAN TABLE <span class="table-divider">·</span> 38 POCKETS</span>
+    </header>
+
+    <section class="game-layout" aria-label="American roulette odds calculator">
+      <div class="table-card">
+        <div class="table-heading"><h2 class="table-heading-caption">America Roulette: Place your chips</h2><span class="wheel-badge">0 <span>·</span> 00</span></div>
+        <div class="table-wrap">
+          <div class="roulette-table" aria-label="Roulette betting table">
+            <div class="zero-stack">
+              <button class="pocket green double-zero" data-bet="number-00" data-number="00" aria-label="Bet on double zero">00</button>
+              <button class="pocket green zero" data-bet="number-0" data-number="0" aria-label="Bet on zero">0</button>
+            </div>
+            <div class="number-area">
+              <div class="number-grid" id="number-grid" aria-label="Numbers 1 through 36"></div>
+              <div class="columns-stack" id="column-bets" aria-label="Column bets"></div>
+            </div>
+          </div>
+          <div class="outside-grid" id="outside-grid" aria-label="Outside bets"></div>
+        </div>
+        <div class="table-footer"><span><i class="legend red-legend"></i> Red</span><span><i class="legend black-legend"></i> Black</span><span><i class="legend green-legend"></i> Zero pockets</span><span class="footer-note">Drag a chip or choose a chip and tap a bet</span></div>
+        <section class="chip-tray" aria-label="Choose your chips">
+        <div class="panel-top"><span class="section-kicker">YOUR CHIPS</span></div>
+          <div class="chip-controls">
+            <div class="chip-presets">
+        <div class="chip-row" aria-label="Choose or drag a chip">
+          <button class="chip" data-value="1" type="button">$1</button><button class="chip" data-value="5" type="button">$5</button><button class="chip active" data-value="10" type="button">$10</button><button class="chip" data-value="25" type="button">$25</button><button class="chip" data-value="50" type="button">$50</button><button class="chip" data-value="100" type="button">$100</button>
+        </div>
+        <div class="chip-trash" id="chip-trash">Drop a placed chip here to remove it</div>
+            </div>
+            <div class="chip-custom">
+        <label class="field-label" for="wager">Custom chip amount</label>
+        <div class="amount-field"><span>$</span><input id="wager" type="number" min="0.01" max="1000000" step="0.01" value="10" inputmode="decimal" aria-label="Chip amount in dollars" aria-describedby="wager-error"></div>
+        <p class="wager-error" id="wager-error" hidden>Enter $0.01–$1,000,000, with at most two decimal places.</p>
+        <button class="custom-chip" id="custom-chip" type="button">Drag custom chip · $10</button>
+            </div>
+          </div>
+        <p class="chip-help">Drag a chip onto a bet, or select its value and click a table space. Repeat to stack chips.</p>
+        <p class="chip-status" id="chip-status" role="status" aria-live="polite"></p>
+        </section>
+        <section class="placed-section" aria-label="Placed chips">
+          <div class="placed-heading"><span class="section-kicker">CHIPS ON THE TABLE</span><span id="chip-count">0 chips</span></div>
+          <p class="empty-chips" id="empty-chips">Your chips will appear here. Drag them to move a bet, or use × to remove one.</p>
+          <ul class="placed-list" id="placed-list"></ul>
+        </section>
+        <div class="table-actions">
+          <button class="clear-button" id="clear-bet" type="button">Clear all chips <span aria-hidden="true">↺</span></button>
+        </div>
+      </div>
+
+      <aside class="bet-panel">
+        <div class="panel-top"><span class="section-kicker">YOUR BETS</span></div>
+        <div class="profit-loss-summary" aria-label="Overall net result probabilities">
+          <div class="result-chance profit-chance"><span>ANY NET PROFIT</span><strong id="probability">—</strong></div>
+          <div class="result-chance loss-chance"><span>ANY NET LOSS</span><strong id="loss-probability">—</strong></div>
+          <div class="result-chance break-even-chance"><span>BREAK EVEN</span><strong id="break-even-probability">—</strong></div>
+        </div>
+        <p class="result-help">After all bets are settled, compared with your total wager.</p>
+        <div class="panel-rule"></div>
+        <div class="metrics">
+          <div class="metric"><span>Pockets with a payout</span><strong id="pockets">—</strong></div>
+          <div class="metric"><span>Total on table</span><strong id="total-wager">—</strong></div>
+        </div>
+        <div class="return-box"><div><span class="return-label">POSSIBLE RETURN</span><small>Range across all 38 outcomes</small></div><strong id="total-return">—</strong></div>
+        <section class="outcome-breakdown" id="outcome-breakdown" aria-labelledby="outcome-heading" hidden>
+          <h3 class="section-kicker" id="outcome-heading">HOW YOUR BETS CAN PAY</h3>
+          <p class="outcome-help">Each result shows the bets that win together. Return includes returned stakes; net subtracts everything on the table.</p>
+          <ul class="outcome-list" id="outcome-list"></ul>
+          <p class="outcome-footnote">These results cover all 38 pockets. Percentages are rounded.</p>
+        </section>
+        <div class="edge-line"><span>American roulette house edge</span><strong>5.26%</strong></div>
+        <p class="disclaimer">A standard American wheel has 38 pockets: 1–36, 0, and 00. Past spins do not affect future results.</p>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>FOR EDUCATIONAL USE</span><span>38 POCKETS <b>·</b> ONE RANDOM SPIN</span></footer>
+  </main>
+</body>
+</html>

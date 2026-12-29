@@ -1,0 +1,243 @@
+<div class="crater-scene" data-crater-scene data-renderer="static" data-motion="paused" aria-hidden="true">
+  <svg class="crater-scene-fallback" viewBox="0 0 520 390" fill="none">
+    <path d="m40 260 265 49 175-82v24l-175 82-265-49Z" fill="#686d7c" stroke="#a9aec1" />
+    <path d="m40 260 170-82 270 49-175 82Z" fill="#c0bdb4" stroke="#eee9df" />
+    <ellipse cx="260" cy="242" rx="70" ry="29" fill="#4e5362" stroke="#eee9df" stroke-width="4" />
+    <path d="M191 242 158 148l22 24-3-57 28 37 7-58 26 45 21-67 17 62 32-42-1 57 42-26-17 54 31-14-35 79" fill="#aaa99f" fill-opacity=".65" stroke="#eee9df" stroke-width="2" />
+    <g fill="#eee9df">{[[151,110],[197,80],[259,49],[321,76],[366,120],[174,77],[337,47],[212,46],[383,96]].map(([x,y]) => <circle cx={x} cy={y} r="3" />)}</g>
+  </svg>
+</div>
+
+<script>
+  for (const host of document.querySelectorAll('[data-crater-scene]')) {
+    if (!(host instanceof HTMLElement)) continue;
+    const start = async () => {
+      let renderer;
+      let scene;
+      let frame = 0;
+      let stopped = false;
+      const resources = new Set();
+      const dispose = () => {
+        cancelAnimationFrame(frame);
+        for (const resource of resources) resource.dispose();
+        resources.clear();
+        if (renderer && 'dispose' in renderer) renderer.dispose();
+      };
+      try {
+        const THREE = await import('three');
+        if (!host.isConnected) return;
+        scene = new THREE.Scene();
+        const camera = new THREE.OrthographicCamera(-3.6, 3.6, 2.7, -2.7, 0.1, 50);
+        camera.position.set(4.8, 4, 7);
+        camera.lookAt(0, 0, 0);
+        let usingSvg = false;
+        try {
+          renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        } catch (error) {
+          console.warn('Crater scene WebGL unavailable; using the SVG renderer.', error);
+          const { SVGRenderer } = await import('three/addons/renderers/SVGRenderer.js');
+          renderer = new SVGRenderer();
+          renderer.setClearColor(0x0b101b);
+          usingSvg = true;
+        }
+        const material = (color, glowing = false) => {
+          const result = usingSvg || glowing
+            ? new THREE.MeshBasicMaterial({ color })
+            : new THREE.MeshStandardMaterial({ color, roughness: .85, metalness: .05, flatShading: true });
+          resources.add(result);
+          return result;
+        };
+        const stone = material(0xbdbbb1);
+        const dark = material(0x6d7180);
+        const rim = material(0xe1dcd0);
+        const mesh = (geometry, finish, parent, x = 0, y = 0, z = 0) => {
+          resources.add(geometry);
+          const object = new THREE.Mesh(geometry, finish);
+          object.position.set(x, y, z);
+          parent.add(object);
+          return object;
+        };
+        const landscape = new THREE.Group();
+        landscape.position.y = -.65;
+        scene.add(landscape);
+        mesh(new THREE.BoxGeometry(4.4, .08, 3.6), dark, landscape, 0, -.58);
+        for (const side of [-1, 1]) {
+          mesh(new THREE.BoxGeometry(4.4, .54, .035), dark, landscape, 0, -.27, side * 1.8);
+          mesh(new THREE.BoxGeometry(.035, .54, 3.6), dark, landscape, side * 2.2, -.27);
+        }
+        const surface = new THREE.PlaneGeometry(4.4, 3.6, 40, 34);
+        surface.rotateX(-Math.PI / 2);
+        const vertices = surface.attributes.position;
+        for (let index = 0; index < vertices.count; index++) {
+          const x = vertices.getX(index);
+          const z = vertices.getZ(index);
+          const radius = Math.hypot(x, z);
+          const angle = Math.atan2(z, x);
+          const bowl = -.44 * Math.exp(-Math.pow(radius / .57, 4));
+          const edge = .22 * Math.exp(-Math.pow((radius - .73) / .16, 2)) * (1 + .18 * Math.sin(angle * 11));
+          const texture = .012 * Math.sin(x * 31 + z * 13) * Math.cos(z * 23 - x * 7);
+          vertices.setY(index, bowl + edge + texture);
+        }
+        surface.computeVertexNormals();
+        mesh(surface, stone, landscape);
+        const crown = new THREE.Group();
+        landscape.add(crown);
+        const crownVertices = [];
+        const segments = 72;
+        const bands = 5;
+        const crownPoint = (segment, band) => {
+          const angle = segment / segments * Math.PI * 2;
+          const height = band / bands;
+          const radius = .72 + height * .57 + Math.sin(angle * 13) * .035 * height;
+          const uneven = 1 + .2 * Math.sin(angle * 7) + .12 * Math.cos(angle * 17);
+          return [Math.cos(angle) * radius, .12 + height * 1.2 * uneven, Math.sin(angle) * radius];
+        };
+        for (let segment = 0; segment < segments; segment++) {
+          for (let band = 0; band < bands; band++) {
+            if (band >= 3 && (segment * 17 + band * 7) % 11 < 3) continue;
+            const lower = crownPoint(segment, band);
+            const adjacent = crownPoint(segment + 1, band);
+            const upper = crownPoint(segment + 1, band + 1);
+            const corner = crownPoint(segment, band + 1);
+            crownVertices.push(...lower, ...adjacent, ...upper, ...lower, ...upper, ...corner);
+          }
+        }
+        const crownGeometry = new THREE.BufferGeometry();
+        crownGeometry.setAttribute('position', new THREE.Float32BufferAttribute(crownVertices, 3));
+        crownGeometry.computeVertexNormals();
+        const ejectaFinish = material(0xb9b7ae);
+        ejectaFinish.side = THREE.DoubleSide;
+        mesh(crownGeometry, ejectaFinish, crown);
+        const fragmentGeometry = new THREE.IcosahedronGeometry(.035, 0);
+        const fragments = Array.from({ length: 72 }, (_, index) => {
+          const angle = index * 2.3999632297;
+          const seed = ((index * 73 + 19) % 101) / 101;
+          const fragment = mesh(fragmentGeometry, index % 3 ? stone : rim, landscape);
+          fragment.scale.setScalar(.55 + seed * .9);
+          return { fragment, angle, seed };
+        });
+        scene.add(new THREE.AmbientLight(0xcbdcff, 2));
+        const key = new THREE.DirectionalLight(0xe1eaff, 3.5);
+        key.position.set(-3, 5, 6);
+        scene.add(key);
+        const fill = new THREE.DirectionalLight(0x638fff, 2);
+        fill.position.set(3, 1, -4);
+        scene.add(fill);
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let visible = false;
+        let elapsed = 0;
+        let lastTime = 0;
+        const render = () => renderer.render(scene, camera);
+        const fail = (error) => {
+          stopped = true;
+          host.classList.remove('is-ready');
+          host.dataset.renderer = 'static';
+          host.dataset.motion = 'paused';
+          dispose();
+          console.warn('Unable to render the portfolio crater-scene; showing static artwork.', error);
+        };
+        const pose = () => {
+          const phase = reducedMotion.matches ? .42 : (elapsed % 10) / 10;
+          const swell = .86 + Math.sin(phase * Math.PI * 2) * .14;
+          crown.scale.y = swell;
+          landscape.rotation.y = -.1 + (reducedMotion.matches ? 0 : Math.sin(elapsed * .18) * .1);
+          fragments.forEach(({ fragment, angle, seed }) => {
+            const flight = reducedMotion.matches ? seed : (phase + seed) % 1;
+            const radius = .82 + flight * (.7 + seed * .5);
+            const height = .35 + Math.sin(flight * Math.PI) * (1.15 + seed * .5);
+            fragment.position.set(Math.cos(angle) * radius, height, Math.sin(angle) * radius);
+            fragment.rotation.set(angle, flight * 3, angle * .4);
+            fragment.scale.setScalar((.55 + seed * .9) * Math.sin(flight * Math.PI));
+          });
+        };
+        const resize = () => {
+          if (stopped) return;
+          try {
+            const { width, height } = host.getBoundingClientRect();
+            if (!width || !height) return;
+            const aspect = width / height;
+            const halfHeight = Math.max(2.15, 3.1 / aspect);
+            camera.left = -halfHeight * aspect;
+            camera.right = halfHeight * aspect;
+            camera.top = halfHeight;
+            camera.bottom = -halfHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(width, height);
+            render();
+          } catch (error) { fail(error); }
+        };
+        const animate = (time) => {
+          if (stopped) return;
+          try {
+            elapsed += lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+            lastTime = time;
+            pose();
+            render();
+            frame = requestAnimationFrame(animate);
+          } catch (error) { fail(error); }
+        };
+        const updateMotion = () => {
+          cancelAnimationFrame(frame);
+          if (stopped) return;
+          lastTime = 0;
+          const running = visible && !document.hidden && !reducedMotion.matches;
+          host.dataset.motion = reducedMotion.matches ? 'reduced' : running ? 'running' : 'paused';
+          pose();
+          try { render(); } catch (error) { fail(error); return; }
+          if (running) frame = requestAnimationFrame(animate);
+        };
+        host.append(renderer.domElement);
+        resize();
+        if (stopped) return;
+        host.dataset.renderer = usingSvg ? 'svg' : 'webgl';
+        host.classList.add('is-ready');
+        const sizeObserver = new ResizeObserver(resize);
+        sizeObserver.observe(host);
+        const visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          updateMotion();
+        });
+        visibilityObserver.observe(host);
+        reducedMotion.addEventListener('change', updateMotion);
+        document.addEventListener('visibilitychange', updateMotion);
+        renderer.domElement.addEventListener('webglcontextlost', (event) => {
+          event.preventDefault();
+          fail(new Error('Crater scene WebGL context lost.'));
+        }, { once: true });
+        updateMotion();
+        window.addEventListener('pagehide', (event) => {
+          if (event.persisted) return;
+          stopped = true;
+          sizeObserver.disconnect();
+          visibilityObserver.disconnect();
+          reducedMotion.removeEventListener('change', updateMotion);
+          document.removeEventListener('visibilitychange', updateMotion);
+          dispose();
+        }, { once: true });
+      } catch (error) {
+        stopped = true;
+        dispose();
+        host.classList.remove('is-ready');
+        host.dataset.renderer = 'static';
+        host.dataset.motion = 'paused';
+        console.warn('Unable to initialize the portfolio crater-scene; showing static artwork.', error);
+      }
+    };
+    const loader = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      loader.disconnect();
+      void start();
+    });
+    loader.observe(host);
+  }
+</script>
+
+<style>
+  .crater-scene { width: 100%; min-width: 0; height: 390px; position: relative; pointer-events: none; }
+  .crater-scene-fallback { width: 100%; height: 100%; }
+  .crater-scene.is-ready .crater-scene-fallback { display: none; }
+  .crater-scene :global(canvas), .crater-scene :global(svg:not(.crater-scene-fallback)) { display: block; width: 100%; height: 100%; background: transparent !important; }
+  .crater-scene:not(.is-ready) :global(canvas), .crater-scene:not(.is-ready) :global(svg:not(.crater-scene-fallback)) { display: none; }
+  @media (max-width: 760px) { .crater-scene { height: 310px; } }
+</style>

@@ -1,0 +1,171 @@
+---
+import { NotebookPen, Music2, ArrowUpRight, Orbit, FileText, CodeXml, Box, ChartNoAxesCombined, Gamepad2, Cpu, PawPrint, Cross, Utensils, Atom, Telescope, Moon, Eclipse, Compass, Rocket, Binary, Braces, Layers3, Network, Sparkles, ScanLine, Satellite, Mountain, Hexagon } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Starfield from '../components/Starfield.astro';
+import SpinningBox from '../components/SpinningBox.astro';
+import Beamline from '../components/Beamline.astro';
+import RouletteScene from '../components/RouletteScene.astro';
+import TapeStorage from '../components/TapeStorage.astro';
+import CraterScene from '../components/CraterScene.astro';
+import FloatingLogos from '../components/FloatingLogos.astro';
+import BackgroundComet from '../components/BackgroundComet.astro';
+import InterestModel from '../components/InterestModel.astro';
+import GamingFavorites from '../components/GamingFavorites.astro';
+---
+<Layout>
+  <Starfield />
+  <FloatingLogos />
+  <BackgroundComet />
+  <SiteHeader />
+  <main id="main" class="wrap">
+    <section id="about" class="hero" aria-labelledby="intro">
+      <p class="eyebrow"><span class="status-dot"></span> A PERSONAL CORNER OF THE UNIVERSE</p>
+      <div class="hero-grid">
+      <div class="hero-copy">
+      <p class="intro">Hey, I'm</p>
+      <h1 id="intro">Carlos<br /><span class="gradient-text">Deleon</span></h1>
+      <p class="hero-description">“Exploring the space between coding, data, and 3D modeling.”</p>
+      <div class="hero-about"><p>I'm Carlos Deleon, a Computer Science student at Stony Brook University and a Student Assistant at Brookhaven National Laboratory. I enjoy turning complex ideas into things people can use and explore, from scientific software and automation tools to games and Blender creations.</p><div class="interests"><span><CodeXml size={17} /> Code</span><span><ChartNoAxesCombined size={17} /> Data</span><span><Box size={17} /> 3D Modeling</span></div></div>
+      <div class="hero-actions">
+        <a class="button primary" href="https://github.com/CodingCarlos23">View on GitHub <ArrowUpRight size={17} /></a>
+        <a class="button secondary research-button" href="https://www.linkedin.com/in/carlos-deleon-/">Find me on LinkedIn <ArrowUpRight size={17} /></a>
+      </div>
+      </div>
+      <SpinningBox />
+      </div>
+    </section>
+    <section id="work" class="work" aria-labelledby="work-title">
+      <span id="research" class="section-alias" aria-hidden="true"></span>
+      <div class="section-heading"><h2 id="work-title"><a class="section-permalink" href="#work">My work<span aria-hidden="true" class="hash-mark">#</span></a></h2></div>
+      <article class="project featured-project">
+        <div class="project-art mapper-art" aria-hidden="true">
+          <Beamline />
+        </div>
+        <div class="project-copy">
+          <p class="eyebrow">FEATURED RESEARCH</p>
+          <div class="tags"><span>PYTHON</span><span>COMPUTER VISION</span><span>XRF</span><span>OPENCV</span></div>
+          <h3>X-AutoMap</h3>
+          <p>X-AutoMap is a Python tool that helps scientists decide where to look more closely in a sample. It analyzes X-ray fluorescence maps, which show where different chemical elements are concentrated, identifies regions that match the researcher’s criteria, and automatically schedules detailed follow-up scans. This focuses valuable scanning time on the regions of interest.</p>
+          <p class="project-stack"><strong>Built with:</strong> Python · OpenCV · NumPy · Qt/PySide6 · Bluesky QueueServer</p>
+          <div class="research-publication">
+          <p class="eyebrow">PUBLISHED RESEARCH / FIRST AUTHOR</p>
+          <h4 class="paper-title">Autonomous X-Ray Fluorescence Mapping for Nanoscale Chemical Speciation of Fine Particulate Matter</h4>
+          <p>I’m first author of this framework, which uses OpenCV-based computer vision to identify chemically interesting regions in X-ray fluorescence maps and automate follow-up scans at Brookhaven National Laboratory’s NSLS-II HXN beamline.</p>
+          <p>Carlos Deleon, Dmitri Gavrilov, Peggy O’Day &amp; Ajith Pattammattel.</p>
+          <p class="research-citation"><em>Advanced Intelligent Discovery</em> · June 10, 2026<br />DOI: 10.1002/aidi.202600006</p>
+          <div class="project-actions">
+            <a class="button primary research-button" href="https://doi.org/10.1002/aidi.202600006"><FileText size={17} /> Published article <ArrowUpRight size={16} /></a>
+            <a class="button secondary research-button" href="https://github.com/CodingCarlos23/X-AutoMap-HXN"><CodeXml size={17} /> View on GitHub <ArrowUpRight size={16} /></a>
+          </div>
+          </div>
+        </div>
+        <section class="continued-work" aria-labelledby="continued-work-title">
+          <p class="eyebrow">BEYOND THE PAPER / ONGOING DEVELOPMENT</p>
+          <h4 id="continued-work-title">Continued work at BNL</h4>
+          <p class="continued-intro">I’m continuing to develop X-AutoMap for the HXN beamline at Brookhaven National Laboratory, expanding its analysis tools and making scan workflows easier to configure, monitor, and run.</p>
+          <ul class="feature-updates">
+            <li><h5>StarDist &amp; flexible detection models</h5><p>Integrated StarDist segmentation alongside additional detection models, giving researchers more flexibility and options for identifying particles and regions of interest in X-ray fluorescence maps.</p></li>
+            <li><h5>LLM &amp; VLM analysis</h5><p>Added large language models (LLMs) and vision-language models (VLMs) to analyze detection results and X-ray fluorescence scans alongside traditional detection models.</p></li>
+            <li class="scanning-feature"><h5>Multi-element scanning &amp; live results</h5><p>X-AutoMap runs scans across multiple sets of elemental groups, with configurable intensity ranges for each element. The live viewer displays detection-model results as they arrive and keeps a clear record of every region of interest and its associated information.</p></li>
+          </ul>
+        </section>
+      </article>
+      <section id="atlas-storage" class="project atlas-research" aria-labelledby="atlas-title">
+        <div class="project-art storage-art" aria-hidden="true"><TapeStorage /></div>
+        <div class="project-copy">
+          <p class="eyebrow">BNL / SDCC RESEARCH</p>
+          <div class="tags"><span>H2O</span><span>XGBOOST</span><span>PYTHON</span><span>DATA VISUALIZATION</span></div>
+          <h3 id="atlas-title">ATLAS Data Popularity &amp; Storage Optimization</h3>
+          <p>Scientific experiments produce enormous amounts of data, but fast storage is limited. This research uses machine learning to predict which ATLAS files are likely to be accessed, helping place frequently used data on disk and less-used data on more economical tape storage at Brookhaven National Laboratory's Scientific Data and Computing Center.</p>
+          <p class="project-stack"><strong>Built with:</strong> Python · XGBoost · H2O AutoML</p>
+          <div class="research-publication">
+          <p class="eyebrow">PUBLISHED CONFERENCE PAPER / CO-AUTHOR</p>
+          <h4 class="paper-title">Data Placement Optimization for ATLAS in a Multi-Tiered Storage System within a Data Center</h4>
+          <p>My work included reusable model classes for data-popularity prediction using XGBoost and H2O AutoML, hyperparameter tuning, feature ablation, time-window experiments, and model-degradation testing, with visualizations to compare prediction performance.</p>
+          <p>Qiulan Huang, James Leonardi, Carlos Deleon, Shinjae Yoo &amp; Vincent Garonne, on behalf of the ATLAS Collaboration.</p>
+          <p class="research-citation"><em>EPJ Web of Conferences</em> 337, 01102 (2025)<br />Proceedings of the 27th International Conference on Computing in High Energy and Nuclear Physics (CHEP 2024)<br />DOI: 10.1051/epjconf/202533701102</p>
+          <a class="button primary research-button" href="https://www.epj-conferences.org/articles/epjconf/abs/2025/22/epjconf_chep2025_01102/epjconf_chep2025_01102.html"><FileText size={17} /> Published paper <ArrowUpRight size={16} /></a>
+          </div>
+        </div>
+      </section>
+    </section>
+    <section id="projects" class="creative-section" aria-labelledby="projects-title">
+      <div class="section-heading"><h2 id="projects-title"><a class="section-permalink" href="#projects">Projects<span aria-hidden="true" class="hash-mark">#</span></a></h2></div>
+      <article id="blender" class="project">
+        <div class="project-art blender-art" aria-hidden="true">
+          <InterestModel shape="logo-blender" renderMode="svg" />
+          <span class="art-label">BLENDER / 3D EXPLORATIONS</span>
+        </div>
+        <div class="project-copy"><div class="tags"><span>BLENDER</span><span>3D MODELING</span></div><h3>My Blender work</h3><p>A space for my 3D modeling and creative work in Blender. Explore my portfolio on Behance for a closer look.</p><a class="button primary research-button" href="https://www.behance.net/codingcarlos">View on Behance <ArrowUpRight size={18} /></a></div>
+      </article>
+      <div id="games">
+      <div class="game-grid">
+        <article class="game-card">
+          <div class="game-art mirror-art" aria-hidden="true"><InterestModel shape="mirror-wizard" renderMode="svg" motion="still" /></div>
+          <div class="game-copy"><p class="eyebrow">GAME</p><h3>Mirror Mage</h3><p>A multiplayer PvP arena game built for CSE 380: 2D Game Programming at Stony Brook. Built with TypeScript and Wolfie2D, the game brings mages, elemental spells, and reflecting mirrors into local and online battles.</p><p><strong>SBU Game Jam finalist.</strong></p><p><strong>Stony Brook University Game Fair 2026 finalist.</strong> Showing the game and watching people play together was a highlight.</p><a class="button secondary research-button" href="https://github.com/CodingCarlos23/mirror-mage">View on GitHub <ArrowUpRight size={16} /></a></div>
+        </article>
+        <article class="game-card">
+          <div class="game-art wizard-art" aria-hidden="true"><InterestModel shape="last-stand-wizard" renderMode="svg" motion="still" /></div>
+          <div class="game-copy"><p class="eyebrow">GAME</p><h3>Wizards Last Stand</h3><p>A wave-based tower defense game made in Unreal Engine 5 with C++. A wizard protects a tower from hordes of zombies using spells and defensive turrets.</p><div class="hero-actions"><a class="button primary research-button" href="https://www.behance.net/gallery/246980597/Wizard-Last-Stand">View on Behance <ArrowUpRight size={16} /></a><a class="button secondary research-button" href="https://github.com/CodingCarlos23/WizardsLastStand">View on GitHub <ArrowUpRight size={16} /></a></div></div>
+        </article>
+      </div>
+      </div>
+      <div class="detail-grid additional-projects">
+        <article class="detail-card sticker-card"><span class="project-sticker notebook-sticker" aria-hidden="true"><NotebookPen size={29} stroke-width={1.7} /></span><p class="eyebrow">SBU HACKS 2025 / MLH AWARD</p><h3>Lectura</h3><p>Built an AI study tool that turns lecture recordings into transcripts, translations, summaries, and flashcards. We used Gemini API, React, and token optimization.</p><p><strong>Winner: Best Use of Gemini AI API.</strong></p></article>
+        <article class="detail-card sticker-card"><span class="project-sticker music-sticker" aria-hidden="true"><Music2 size={29} stroke-width={1.7} /></span><p class="eyebrow">PYTHON / MEDIA PROCESSING</p><h3>MusicMain</h3><p>An educational project exploring automated audio extraction, metadata handling, and media processing with yt-dlp and FFmpeg, for content users own or have permission to use.</p><a class="button secondary research-button" href="https://github.com/CodingCarlos23/MusicMain">View on GitHub <ArrowUpRight size={16} /></a></article>
+      </div>
+      <div class="project-pair">
+      <article class="project">
+        <div class="project-art roulette-art" aria-hidden="true"><RouletteScene /></div>
+        <div class="project-copy"><p class="eyebrow">ROULETTE SIMULATOR</p><h3>Roulette Odds Calculator</h3><p>Place chips on an American roulette table and explore the odds, possible returns, and combined outcomes of your bets.</p><a class="button primary research-button" href="/roulette/">Try the calculator <ArrowUpRight size={18} /></a></div>
+      </article>
+      <article class="project">
+        <div class="project-art crater-art" aria-hidden="true"><CraterScene /></div>
+        <div class="project-copy"><p class="eyebrow">3D SIMULATION</p><div class="tags"><span>BLENDER</span><span>SIMULATION</span></div><h3>Crater simulations<br />in Blender</h3><p>Exploring impact craters through 3D simulation. A project about making science easier to visualize. I used Blender’s fluid simulation to compare how impact speed, impactor size, viscosity, and mesh resolution affect crater formation and displaced material.</p><a class="button primary research-button" href="/craters/"><FileText size={17} /> Explore the crater project <ArrowUpRight size={18} /></a></div>
+      </article>
+      </div>
+    </section>
+    <section id="schools" class="creative-section" aria-labelledby="schools-title">
+      <span id="education" class="section-alias" aria-hidden="true"></span>
+      <div class="section-heading"><div><p class="eyebrow">EDUCATION / COMPUTER SCIENCE</p><h2 id="schools-title"><a class="section-permalink" href="#education">Where curiosity grew.<span aria-hidden="true" class="hash-mark">#</span></a></h2></div></div>
+      <div class="school-list">
+        <article class="school-card stony-school">
+          <div class="school-copy"><div class="school-logo-panel"><img src="/images/schools/stony-brook.jpg" alt="Stony Brook University red shield, star, and wordmark" width="415" height="79" loading="lazy" /></div><p class="eyebrow">STONY BROOK UNIVERSITY</p><h3>Computer Science</h3><p class="degree">Bachelor of Science (B.S.)</p><p>January 2024 - June 2027 (expected)</p><p>Continuing to explore software, scientific computing, and game development.</p><a class="button primary research-button" href="https://www.stonybrook.edu/">Visit Stony Brook <ArrowUpRight size={16} /></a></div>
+          <div class="school-model"><InterestModel shape="school-shield" renderMode="svg" /></div>
+        </article>
+        <article class="school-card suffolk-school">
+          <div class="school-copy"><div class="school-logo-panel"><img src="/images/schools/suffolk-horizontal.png" alt="Suffolk County Community College horizontal lighthouse wordmark" width="250" height="88" loading="lazy" /></div><p class="eyebrow">SUFFOLK COUNTY COMMUNITY COLLEGE</p><h3>Computer Science</h3><p class="degree">Associate in Science (A.S.)</p><p>Graduated December 2023</p><p>The first chapter of my college education in Computer Science.</p><a class="button primary research-button" href="https://www.sunysuffolk.edu/">Visit Suffolk <ArrowUpRight size={16} /></a></div>
+          <div class="school-model"><InterestModel shape="school-shark" renderMode="svg" /></div>
+        </article>
+      </div>
+    </section>
+    <section id="experience" class="creative-section" aria-labelledby="experience-title">
+      <span id="timeline" class="section-alias" aria-hidden="true"></span>
+      <div class="section-heading"><div><p class="eyebrow">RESEARCH / LEARNING / BUILDING</p><h2 id="experience-title"><a class="section-permalink" href="#timeline">The journey so far.<span aria-hidden="true" class="hash-mark">#</span></a></h2></div></div>
+      <ol class="journey-timeline" aria-label="Education and experience timeline, most recent first">
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2027-06">June 2027</time> &mdash; Expected</div><article class="detail-card"><p class="eyebrow">STONY BROOK UNIVERSITY</p><h3>Bachelor’s degree graduation</h3><p>Expected completion of my Bachelor of Science in Computer Science.</p></article></li>
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2026-07">July 2026</time> &mdash; Present</div><article class="detail-card"><p class="eyebrow">BROOKHAVEN NATIONAL LABORATORY</p><h3>Student Assistant</h3><p>Developing X-AutoMap at the NSLS-II Hard X-ray Nanoprobe beamline, with tools for targeted scanning, visualization, and automated feature detection. First author of the published X-AutoMap research article, with contributions featured by BNL.</p></article></li>
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2025-06">June</time> &mdash; <time datetime="2025-12">December 2025</time></div><article class="detail-card"><p class="eyebrow">BROOKHAVEN NATIONAL LABORATORY</p><h3>Research Intern</h3><p>Built Python tools for image analysis, visualization, and automated region detection. Collaborated with HXN scientists to connect X-ray data analysis with targeted follow-up measurements, laying groundwork for my continued X-AutoMap work.</p></article></li>
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2024-01">January 2024</time></div><article class="detail-card"><p class="eyebrow">STONY BROOK UNIVERSITY</p><h3>Started at Stony Brook</h3><p>Began working toward my Bachelor of Science in Computer Science.</p></article></li>
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2023-12">December 2023</time></div><article class="detail-card"><p class="eyebrow">SUFFOLK COUNTY COMMUNITY COLLEGE</p><h3>Associate’s degree graduation</h3><p>Graduated with an Associate in Science in Computer Science.</p></article></li>
+        <li class="timeline-entry"><div class="timeline-date"><time datetime="2023-08">August 2023</time> &mdash; <time datetime="2024-08">August 2024</time></div><article class="detail-card"><p class="eyebrow">BNL / SURP</p><h3>Machine learning &amp; scientific data</h3><p>Developed and evaluated models to predict ATLAS data popularity at the Scientific Data and Computing Center. Co-authored &ldquo;Data Placement Optimization for ATLAS in a Multi-Tiered Storage System within a Data Center,&rdquo; published in <em>EPJ Web of Conferences</em> (2025).</p><p>Also analyzed and visualized gene-expression datasets for the Low Dose Radiation Biology Project, with research involving autoencoders, neural networks, and synthetic data generation.</p></article></li>
+      </ol>
+    </section>
+    <section id="things-i-like" class="creative-section" aria-labelledby="likes-title">
+      <span id="what-i-adore" class="section-alias" aria-hidden="true"></span>
+      <div class="section-heading"><div><p class="eyebrow">A LITTLE MORE ABOUT ME</p><h2 id="likes-title"><a class="section-permalink" href="#what-i-adore">What I adore<span aria-hidden="true" class="hash-mark">#</span></a></h2></div></div>
+      <ul class="likes-grid">
+        <li><Cpu size={25} aria-hidden="true" /><h3>Technology</h3><p>I’ve always been fascinated by how technology has changed the world and made remarkable things possible. I believe it can be a force for good and improve people’s lives.</p><InterestModel shape="technology" /></li>
+        <li><Cross size={25} aria-hidden="true" /><h3>God <span>(Christian)</span></h3><p>My faith is important to me. God keeps me grounded and focused through hardship, and in seasons of joy, helps me appreciate the peace and blessings in my life.</p><InterestModel shape="faith" /></li>
+        <li><Orbit size={25} aria-hidden="true" /><h3>Space</h3><p>I’d love to see humanity reach other planets and make space exploration a greater priority. Experiencing and recording solar and lunar eclipses has deepened my appreciation for the beauty of space. Sirius is my favorite star, and I love its constellation, Canis Major.</p><InterestModel shape="ringed-world" renderMode="svg" /></li>
+        <li><Utensils size={25} aria-hidden="true" /><h3>Burgers &amp; fries</h3><p>I enjoy all kinds of food, especially anything spicy. But a good barbecue with burgers and fries is always a treat.</p><InterestModel shape="food" /></li>
+        {[
+        ].map(([shape, title, caption, Icon]) => <li><Icon size={25} aria-hidden="true" /><h3>{title}</h3><p>{caption}</p><InterestModel shape={shape} renderMode="svg" /></li>)}
+        <li><Gamepad2 size={25} aria-hidden="true" /><h3>Pocket adventures</h3><p>The 3DS had so many wonderful games that inspired me and gave my friends and me great memories. Even when I’m playing on PC, I feel nostalgic for those times.</p><GamingFavorites /></li>
+        <li class="moon-wolves-card"><PawPrint size={25} aria-hidden="true" /><h3>Wolves</h3><p>Wolves are special to me. They’re magnificent creatures that represent loyalty and strength, and I’m drawn to stories that portray them as a force for good.</p><InterestModel shape="wolf-moon-trio" renderMode="svg" motion="moon-breath" /></li>
+      </ul>
+    </section>
+  </main>
+  <footer id="contact" class="wrap"><span>© {new Date().getFullYear()} Carlos Deleon</span><nav aria-label="Contact links"><a href="#top">Back to top ↑</a><a href="https://www.linkedin.com/in/carlos-deleon-/">LinkedIn <ArrowUpRight size={15} /></a><a href="https://github.com/CodingCarlos23">GitHub <ArrowUpRight size={15} /></a></nav></footer>
+</Layout>

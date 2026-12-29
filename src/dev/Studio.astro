@@ -1,0 +1,66 @@
+---
+import { Orbit, Atom, Telescope, Moon, Eclipse, PawPrint, CodeXml, Braces, Binary, Box, Layers3, Cpu, Network, ScanLine, Compass, Rocket, Satellite, Sparkles, Gamepad2, Cross, Mountain, Hexagon } from '@lucide/astro';
+import Layout from '../layouts/Layout.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Starfield from '../components/Starfield.astro';
+import InterestModel from '../components/InterestModel.astro';
+---
+<Layout title="Model Studio | Carlos Deleon" noindex>
+  <Starfield />
+  <SiteHeader />
+  <main id="main" class="wrap">
+    <section class="creative-section" aria-labelledby="stored-favorites-title"><div class="section-heading"><h2 id="stored-favorites-title">Stored favorites</h2></div><ul class="likes-grid model-gallery">
+        <li class="moon-wolves-card"><PawPrint size={25} aria-hidden="true" /><h3>Wolves beneath the moon</h3><p>A quiet watch, a howl, and a moonlit rest.</p><InterestModel shape="wolf-moon-trio" renderMode="svg" motion="still" /></li>
+      <li><h3>Hello, little robot</h3><p>A friendly face for a tech-filled world.</p><InterestModel shape="robot" renderMode="svg" /></li>
+      <li><h3>A little lunar world</h3><p>A colored polygonal moon with inset craters and angular rims.</p><InterestModel shape="faceted-moon" renderMode="svg" /></li>
+      <li><h3>Wolves</h3><InterestModel shape="wolf-option-g" renderMode="svg" /></li>
+    </ul></section>
+    <section id="model-studies" class="creative-section" aria-label="Wolf and space model studies">
+      {[
+        { title: 'A wanderer and a new beginning.', label: 'WOLF STUDIES / WANDERER VARIATIONS', items: [
+          ['wolf-option-g', 'Wolf', 'Your chosen original: long legs, a lean waist, and a bushy tail.'],
+          ['wolf-option-g-edges', 'Wolf / Clear edges', 'The original wolf shape, with triangulation lines removed.'],
+          ['wolf-option-g-sparse', 'Wolf / Sparse edges', 'The same shape with fewer shallow-angle mesh edges.'],
+        ] },
+      ].map(group => <div class="model-collection" id={group.label.startsWith('WOLF STUDIES') ? 'wolf-lineup' : undefined}><p class="eyebrow">{group.label}</p><h3 class="collection-title">{group.title}</h3><ul class="likes-grid model-gallery">{group.items.map(([shape,title,caption])=><li><h3>{title}</h3><p>{caption}</p><InterestModel shape={shape} renderMode="svg" /></li>)}</ul></div>)}
+    </section>
+    <section id="wolf-moon-studies" class="creative-section" aria-labelledby="wolf-moon-title">
+      <div class="section-heading"><div><p class="eyebrow">WOLF / CLEAR EDGES</p><h2 id="wolf-moon-title">Under the moon.</h2></div></div>
+      <ul class="likes-grid model-gallery">
+        <li><h3>Clear edges / Original</h3><p>The selected standing wolf, preserved for comparison.</p><InterestModel shape="wolf-option-g-edges" renderMode="svg" /></li>
+        <li><h3>A quiet moonlit moment</h3><p>The same wolf sitting and looking up at the moon.</p><InterestModel shape="wolf-moon-sitting" renderMode="svg" motion="still" /></li>
+        <li><h3>A chorus beneath the moon</h3><p>Three wolves lifting their muzzles toward the moon.</p><InterestModel shape="wolf-moon-pack" renderMode="svg" motion="still" /></li>
+      </ul>
+    </section>
+    <section id="icon-options" class="creative-section" aria-labelledby="icon-options-title">
+      <div class="section-heading"><div><p class="eyebrow">TEMPORARY / PERSONAL ICON OPTIONS</p><h2 id="icon-options-title">A mark that feels like me.</h2></div></div>
+      <p class="gallery-intro">Alternatives to the current orbit icon. These are previews for choosing a direction; the header keeps its orbit for now.</p>
+      <ul class="personal-icon-grid">
+        {[
+          [Orbit, 'Orbit', 'Current · space and connected interests'],
+          [Atom, 'Atom', 'Scientific research and discovery'],
+          [Telescope, 'Telescope', 'Curiosity and looking closer'],
+          [Moon, 'Moon', 'A quiet lunar identity'],
+          [Eclipse, 'Eclipse', 'A minimal celestial mark'],
+          [PawPrint, 'Paw print', 'Your connection to wolves'],
+          [CodeXml, 'Code', 'Building software'],
+          [Braces, 'Braces', 'A simple developer signature'],
+          [Binary, 'Binary', 'Code and data'],
+          [Box, '3D cube', 'Modeling and making'],
+          [Layers3, 'Layers', 'Code, data, and 3D together'],
+          [Cpu, 'Processor', 'Technology and computing'],
+          [Network, 'Network', 'Connected ideas and systems'],
+          [ScanLine, 'Scan', 'Imaging and XRF research'],
+          [Compass, 'Compass', 'Exploration and direction'],
+          [Rocket, 'Rocket', 'Space and new projects'],
+          [Satellite, 'Satellite', 'Space meets technology'],
+          [Sparkles, 'Stars', 'Creativity and a little wonder'],
+          [Gamepad2, 'Controller', 'Games and interactive work'],
+          [Cross, 'Cross', 'Your Christian faith'],
+          [Mountain, 'Mountain', 'An outdoors-inspired silhouette'],
+          [Hexagon, 'Hexagon', 'A geometric starting point'],
+        ].map(([Icon, title, caption], index) => <li><span class="icon-option-number">{String(index + 1).padStart(2, '0')}</span><Icon size={42} stroke-width={1.5} aria-hidden="true" /><h3>{title}</h3><p>{caption}</p></li>)}
+      </ul>
+    </section>
+  </main>
+</Layout>

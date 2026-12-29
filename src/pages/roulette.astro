@@ -1,0 +1,49 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { ArrowLeft, ArrowUpRight, CodeXml } from '@lucide/astro';
+
+// Render the vendored app's body without sharing the portfolio's global styles.
+const source = readFileSync(join(process.cwd(), 'vendor/roulette-app/index.html'), 'utf8');
+const body = source.match(/<body>([\s\S]*?)<\/body>/)?.[1];
+if (!body) throw new Error('The roulette calculator source has no body.');
+const calculator = body.replace('<main class="page-shell">', '<main id="calculator" class="page-shell">');
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#101a18" />
+    <meta name="description" content="Carlos Deleon's interactive American roulette odds calculator. Place chips and explore probabilities, returns, and outcomes." />
+    <title>Roulette Odds Calculator | Carlos Deleon</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=blue" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="/roulette-app/style.css" />
+    <script is:inline src="/roulette-app/roulette.js" defer></script>
+    <script is:inline src="/roulette-app/app.js" defer></script>
+  </head>
+  <body>
+    <a class="calculator-skip" href="#calculator">Skip to calculator</a>
+    <nav class="portfolio-nav" aria-label="Portfolio navigation">
+      <a href="/#work"><ArrowLeft size={17} /> Back to portfolio</a>
+      <a class="source-button" href="https://github.com/CodingCarlos23/roulette-odds-calculator"><CodeXml size={17} /> View source on GitHub <ArrowUpRight size={15} /></a>
+    </nav>
+    <Fragment set:html={calculator} />
+  </body>
+</html>
+
+<style>
+  .portfolio-nav { max-width: 1220px; margin: auto; padding: 22px 36px 10px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+  .portfolio-nav a { display: inline-flex; align-items: center; gap: 8px; color: #b9cdff; font: 500 12px 'DM Sans', sans-serif; text-decoration: none; }
+  .portfolio-nav a:hover { color: #e1eaff; }
+  .portfolio-nav a:focus-visible { outline: 2px solid #94b0ff; outline-offset: 5px; }
+  .portfolio-nav .source-button { min-height: 48px; box-sizing: border-box; padding: 14px 20px; border-radius: 7px; font-size: 14px; font-weight: 600; justify-content: center; background: #233e7a; color: #e8eeff; border: 1px solid #6489d3; transition: background .2s, transform .2s; }
+  .portfolio-nav .source-button:hover { background: #31549b; transform: translateY(-2px); }
+  .calculator-skip { position: fixed; top: -100px; left: 16px; z-index: 1100; padding: 12px; background: #b9cdff; color: #0b1734; }
+  .calculator-skip:focus { top: 12px; }
+  @media (max-width: 600px) { .portfolio-nav { padding: 18px 15px 8px; } }
+  @media (prefers-reduced-motion: reduce) { :global(*), :global(*::before), :global(*::after) { transition: none !important; } }
+</style>

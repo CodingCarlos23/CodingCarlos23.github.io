@@ -1,0 +1,6 @@
+---
+import { mirrorWizardContours } from '../scripts/mirrorWizardContours.js';
+---
+<g stroke-linejoin="round" stroke-linecap="round" stroke-width="1.2">
+  {mirrorWizardContours.map(({ points, color, open }) => <path d={`M${points.map(point => point.join(' ')).join('L')}${open ? '' : 'Z'}`} stroke={color} />)}
+</g>

@@ -1,0 +1,35 @@
+---
+import FavoriteFallback from './FavoriteFallback.astro';
+import { wolfOptions } from '../scripts/buildStandingWolf.js';
+const { shape } = Astro.props;
+const wolf = shape === 'wolf' || shape.startsWith('wolf-');
+const option=wolfOptions[shape];
+const optionLines=[];
+if(option) {
+  const c=option, rear=-c.length*.53, shoulder=c.length*.42, hx=shoulder+.22, hy=c.head;
+  const trace=points=>optionLines.push(points.map(([x,y],i)=>`${i?'L':'M'}${120+x*39} ${94-y*39}`).join(' '));
+  trace([[rear-.3,0],[rear,.4],[-.3,c.waist],[shoulder-.3,c.chest],[hx-.2,hy+.2],[hx-.23,hy+.65],[hx+.1,hy+.28],[hx+.3,hy+.1],[hx+c.muzzle,hy+.1],[hx+c.muzzle,hy-.12],[hx+.1,hy-.2],[shoulder+.2,.1],[shoulder+.12,-c.legs],[shoulder+.45,-c.legs],[shoulder-.1,-c.legs],[shoulder-.2,-.35],[-.3,-c.waist],[rear+.25,-.35],[rear,-.75],[rear+.25,-c.legs],[rear-.1,-c.legs],[rear-.2,-.7],[rear-.15,-.3],[rear-.3,0]]);
+  trace(c.young?[[rear,.15],[rear-.3,.2],[rear-.6,-.3],[rear-.57,-.43],[rear-.35,-.2],[rear,.02]]:c.reference?[[rear,.15],[rear-.5,.18],[rear-.9,.52],[rear-.8,.25],[rear-.3,-.1]]:c.tail==='swept'?[[rear,.15],[rear-.5,.4],[rear-.7,.95],[rear-.3,1.1],[rear-.5,.9],[rear-.3,.3]]:[[rear,.15],[rear-.5,-.1],[rear-.8,-.7],[rear-.5,-.65],[rear-.2,-.2]]);
+  if (!c.clean && (c.edgeThreshold ?? 0) < 24) {
+    trace([[rear,.4],[-.3,-c.waist],[shoulder-.3,c.chest],[shoulder-.2,-.35]]);
+    trace([[hx-.2,hy+.2],[shoulder-.6,.4],[shoulder-.1,-.1],[hx+.1,hy-.2]]);
+  }
+  if (!c.clean && c.eyes !== false) trace([[hx+.12,hy+.12],[hx+.29,hy+.08]]);
+}
+const paths = {
+  sword: 'M113 116V42l7-14 7 14v74ZM94 116h52M120 116v35m-10 0h20',
+  shield: 'M70 35h100l-6 66-44 49-44-49ZM120 55l8 20 22 1-17 15 5 22-18-12-18 12 5-22-17-15 22-1Z',
+  potion: 'M106 30h28v35c50 24 41 81-14 81S56 89 106 65ZM100 25h40v12h-40ZM85 105h70',
+  arcade: 'M80 22h80l-5 68 15 15v52H70v-52l15-15ZM90 43h60v40H90ZM80 110h80M95 105V94m45 9h10',
+  'retro-console': 'M55 65h130v50H55ZM70 65V45h75v20M75 130h90v25H75ZM90 136v13m-6-7h12m43 0h10',
+  'school-shark': 'M28 124 47 118 73 104 66 98 63 88 64 77 70 67 90 53 91 44 87 25 94 29 105 49 112 57 130 57 145 60 160 66 172 74 178 82 178 91 175 104 167 115 155 121 163 133 147 130 129 123 117 118 101 117 84 122 62 124 43 125ZM67 74 103 65 122 66 153 80 177 79M66 89 85 90 110 82M30 123 101 108 111 111 79 120M113 91 133 95 149 94 176 87 169 102 157 111 145 114 133 111 121 103ZM126 81 131 76 137 76 143 81 135 80 130 83ZM121 74 128 71 137 72 145 76M118 94l4 7 4-7 4 8 4-7 4 7 4-7 4 7 4-8 4 6 4-8 4 5 4-8M209 88a77 50 0 1 0-154 0 77 50 0 1 0 154 0Z',
+  'school-shield': 'M65 30 120 18l55 12-5 76-50 49-50-49ZM99 48l5 12 13 1-10 9 3 13-11-7-11 7 3-13-10-9 13-1ZM122 24l8 118m3-115 9 105m2-102 10 90m0-86 10 69',
+};
+---
+{shape.startsWith('wolf-moon-') ? <g>
+  <g transform={shape==='wolf-moon-trio'?'translate(10 0)':undefined}><circle cx="181" cy="35" r="21" stroke="#f2e9cf" fill={shape==='wolf-moon-trio'?'#aaa99e':'none'} /><path d="M165 23l23-5 12 18-13 18-25-11 3-20 22 31m-22-31 35 13" stroke="#f2e9cf" /></g>
+  {(['wolf-moon-pack','wolf-moon-trio'].includes(shape) ? [0,55,108] : [40]).map((x,i)=><g transform={`translate(${x-(shape==='wolf-moon-trio'?20:0)+(shape==='wolf-moon-trio'&&i===0?10:0)} ${['wolf-moon-pack','wolf-moon-trio'].includes(shape)?48+i%2*9:20}) scale(${['wolf-moon-pack','wolf-moon-trio'].includes(shape)?(shape==='wolf-moon-trio'&&i===0?.672:.6):.85})`}>
+    {shape==='wolf-moon-trio' && i<2 ? <path d={i===0 ? 'M15 101 4 127l25-11 20-27 51 5 16 47h14l-2-47 12-22 20 3 13-10-24-12-13-27-10 17-12-4-11 29-34-8-34 18ZM120 44l-3-22 16 16M49 89l13 20-12 27H36l10-34M130 95l-6 41h15M74 68l16 23 22-18' : 'M15 101 4 127l25-11 20-27 51 5 16 47h14l-2-47 12-22 13-21 1-17 15-15 8-20-7-3-14 18-12-2-5-14-5 24-12 16-11 29-34-8-34 18ZM49 89l13 20-12 27H36l10-34M130 95l-6 41h15M74 68l16 23 22-18'} /> : <path d="M25 143 20 127 32 99 49 85 64 56 62 37 74 47 86 29 91 9 100 32 113 17 119 23 103 46 99 70 87 93 86 146 99 146 99 153 76 153 73 103 61 122 75 145 64 153 33 153 37 143ZM49 85 78 94 64 56 99 70M32 99 61 122 25 143M74 47 103 46 86 29M62 37 86 29M78 94 76 153M20 127 12 148 33 153" /> }
+
+  </g>)}
+</g> : shape.startsWith('logo-') ? <image href={`/images/tool-logos/${shape.slice(5)}.svg`} x="60" y="25" width="120" height="130" /> : ['minecraft','minecraft-classic','handheld','handheld-v2','samus','bonfire','faceted-moon'].includes(shape) ? <FavoriteFallback shape={shape} /> : option ? <g>{optionLines.map(d=><path d={d} />)}</g> : paths[shape] ? <path d={paths[shape]} stroke={shape === 'school-shield' ? '#e95767' : '#b8ceff'} /> : wolf ? <g><path d={shape === 'wolf-sitting' ? 'M80 49 75 18l34 29 20-2 30-26-2 43 20 25-13 10 13 30-32-11-24 36-23-34-31 9 12-34-12-12ZM82 59l25 13 14 35 16-35 18-13M97 76l10 4m29 0 10-4M113 107h16l-8 10Z' : shape === 'wolf-leaping' ? 'M30 99 18 122l40-16 24-23 61 7 26 23 29 3 9 9-41-1-28-22-40-2-24 22-35 8 18-17 7-16-16 3ZM138 65l12-28 15-6 4-20 13 24 16 11 20 7-12 11-28-5-9 20M60 83l34-17 44-1m-47 4 20 19 28-21' : 'M28 103 18 124l31-14 20-21 60 5 13 40h15l-2-38 11-22 24 4 17-10-27-13-13-29-11 18-13-5-12 31-38-9-35 17ZM146 49l-3-25 18 17M64 88l12 21-12 27H47l11-36M151 95l-7 40h20M91 68l17 23 22-18m32-13h6'} /></g> : <g><circle cx="120" cy="88" r={shape === 'solar-system' ? 13 : 35} /><ellipse cx="120" cy="88" rx="72" ry="26" transform="rotate(-20 120 88)" /><circle cx="184" cy="56" r="8" /><path d="M52 45v14m-7-7h14M176 127v14m-7-7h14M112 55v65m-25-54c-12 18-12 32 0 44m66-44c12 18 12 32 0 44" /></g>}

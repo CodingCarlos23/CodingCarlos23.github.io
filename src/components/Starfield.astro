@@ -1,0 +1,75 @@
+---
+// Deterministic positions and staggered timing keep the static build reproducible.
+// Seeded randomness scatters stars without repeating diagonal placement patterns.
+let seed = 230719;
+const random = () => {
+  seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+  return seed / 4294967296;
+};
+const twinkles = ['soft', 'shimmer', 'pulse', 'glimmer'];
+const shapes = ['dot', 'sparkle', 'dot', 'classic', 'dot', 'glint', 'dot', 'sparkle'];
+const stars = Array.from({ length: 180 }, (_, i) => ({
+  x: random() * 99.5,
+  y: random() * 99.5,
+  size: i % 2 === 0 ? 1 + (i % 3) * 0.25 : 3 + (i % 3),
+  growth: 1.4 + (i % 5) * 0.1,
+  opacity: 0.65 + (i % 5) * 0.08,
+  shape: shapes[i % shapes.length],
+  twinkle: twinkles[i % twinkles.length],
+  duration: 1.4 + ((i * 31) % 19) / 10,
+  delay: -((i * 43) % 139) / 10,
+}));
+---
+<div class="starfield" aria-hidden="true">
+  {stars.map(star => <span class={`${star.twinkle} ${star.shape}`} style={`left:${star.x}%;top:${star.y}%;width:${star.size}px;height:${star.size}px;--growth:${star.growth};--brightness:${star.opacity};--duration:${star.duration}s;--delay:${star.delay}s`} />)}
+</div>
+<style>
+  .starfield { position: fixed; inset: 0; pointer-events: none; z-index: -1; }
+  span {
+    position: absolute;
+    border-radius: 50%;
+    background: #ffffff;
+    opacity: var(--brightness);
+    animation-duration: var(--duration);
+    animation-delay: var(--delay);
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  .soft { animation-name: soft-twinkle; }
+  .shimmer { animation-name: shimmer; }
+  .pulse { animation-name: pulse; }
+  .glimmer { animation-name: glimmer; }
+  .dot { box-shadow: 0 0 5px #ffffff40; }
+  .sparkle, .classic, .glint { border-radius: 0; }
+  .sparkle {
+    clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  }
+  .classic {
+    clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 2% 35%, 39% 35%);
+  }
+  .glint {
+    clip-path: polygon(50% 0%, 57% 32%, 85% 15%, 68% 43%, 100% 50%, 68% 57%, 85% 85%, 57% 68%, 50% 100%, 43% 68%, 15% 85%, 32% 57%, 0% 50%, 32% 43%, 15% 15%, 43% 32%);
+  }
+  @keyframes soft-twinkle {
+    0%, 100% { opacity: calc(var(--brightness) * .25); }
+    50% { opacity: var(--brightness); }
+  }
+  @keyframes shimmer {
+    0%, 100% { opacity: calc(var(--brightness) * .3); }
+    25% { opacity: var(--brightness); }
+    55% { opacity: calc(var(--brightness) * .4); }
+    75% { opacity: calc(var(--brightness) * .8); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: calc(var(--brightness) * .25); transform: scale(.7); }
+    35% { opacity: var(--brightness); transform: scale(var(--growth)); }
+  }
+  @keyframes glimmer {
+    0%, 100% { opacity: calc(var(--brightness) * .2); transform: scale(.65); }
+    25% { opacity: var(--brightness); transform: scale(var(--growth)); }
+    65% { opacity: calc(var(--brightness) * .4); transform: scale(.9); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    span { animation: none; }
+  }
+</style>

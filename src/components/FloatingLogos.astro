@@ -1,0 +1,33 @@
+---
+import InterestModel from './InterestModel.astro';
+const logos = [
+  ['blender', 9, 9], ['python', 78, 15], ['html5', 35, 27], ['css3', 91, 37],
+  ['javascript', 13, 46], ['java', 58, 51], ['react', 81, 65], ['nodejs', 29, 72],
+  ['numpy', 7, 87], ['git', 62, 89],
+  ['astro', 52, 8], ['threejs', 46, 91],
+];
+---
+<div class="floating-logos" data-floating-logos aria-hidden="true">
+  {logos.map(([name, x, y], index) => <div class="floating-logo" style={`--x:${x}%;--y:${y}%;--duration:${26 + index * 3}s;--delay:-${index * 4}s;--angle:${((index * 17) % 37) - 18}deg`}>
+    <InterestModel shape={`logo-${name}`} renderMode="svg" motion="tilt" motionSeed={index + 1} />
+  </div>)}
+</div>
+<script>
+  for (const layer of document.querySelectorAll('[data-floating-logos]')) {
+    const updateVisibility = () => layer.setAttribute('data-hidden', String(document.hidden));
+    updateVisibility();
+    document.addEventListener('visibilitychange', updateVisibility);
+    window.addEventListener('pagehide', (event) => {
+      if (!event.persisted) document.removeEventListener('visibilitychange', updateVisibility);
+    }, { once: true });
+  }
+</script>
+<style>
+  .floating-logos { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+  .floating-logo { position: absolute; width: 84px; height: 84px; left: clamp(16px, var(--x), calc(100% - 100px)); top: clamp(16px, var(--y), calc(100% - 100px)); opacity: .2; transform: rotate(var(--angle)); animation: drift var(--duration) ease-in-out var(--delay) infinite; }
+  .floating-logo :global(.interest-model) { height: 84px; }
+  .floating-logos[data-hidden="true"] .floating-logo { animation-play-state: paused; }
+  @keyframes drift { 0%, 100% { transform: translate(-8px, -8px) rotate(var(--angle)); } 50% { transform: translate(8px, 8px) rotate(var(--angle)); } }
+  @media (max-width: 600px) { .floating-logo { opacity: .13; width: 64px; height: 64px; } .floating-logo :global(.interest-model) { height: 64px; } }
+  @media (prefers-reduced-motion: reduce) { .floating-logo { animation: none; } }
+</style>

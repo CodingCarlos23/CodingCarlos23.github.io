@@ -1,0 +1,15 @@
+export const lastStandWizardBlocks = [
+  { size: [.88, 1.05, .6], position: [0, -.43, 0], color: '#8eabff' },
+  { size: [.32, .64, .58], position: [-.62, -.23, 0], color: '#8eabff' },
+  { size: [.32, .64, .58], position: [.62, -.23, 0], color: '#8eabff' },
+  { size: [.23, .34, .34], position: [-.62, -.72, 0], color: '#dbc395' },
+  { size: [.23, .34, .34], position: [.62, -.72, 0], color: '#dbc395' },
+  { size: [.74, .6, .62], position: [0, .43, 0], color: '#dbc395' },
+  { size: [.3, .08, .3], position: [0, .09, 0], color: '#dbc395' },
+  { size: [1.55, .12, 1.13], position: [0, .8, 0], color: '#8eabff' },
+  { size: [1.14, .16, .85], position: [0, .94, 0], color: '#8eabff' },
+  { size: [.76, .17, .6], position: [0, 1.105, 0], color: '#8eabff' },
+  { size: [.35, .23, .35], position: [0, 1.305, 0], color: '#8eabff' },
+  { size: [.31, .12, .53], position: [-.25, -1.04, .12], color: '#b79479' },
+  { size: [.31, .12, .53], position: [.25, -1.04, .12], color: '#b79479' },
+];

@@ -1,0 +1,21 @@
+---
+import InterestModel from './InterestModel.astro';
+---
+<div class="gaming-scene" aria-hidden="true">
+  <div class="favorite triforce"><InterestModel shape="triforce" renderMode="svg" /></div>
+  <div class="favorite helmet"><InterestModel shape="samus" renderMode="svg" /></div>
+  <div class="favorite bonfire"><InterestModel shape="bonfire" renderMode="svg" /></div>
+  <div class="favorite grass-block"><InterestModel shape="minecraft" renderMode="svg" /></div>
+  <div class="handheld"><InterestModel shape="handheld" renderMode="svg" motion="gentle" /></div>
+</div>
+<style>
+  .gaming-scene { position:relative; height:250px; isolation:isolate; }
+  .favorite { position:absolute; width:38%; height:100px; opacity:.65; z-index:0; }
+  .favorite :global(.interest-model) { height:100px; }
+  .triforce { left:-5%; top:2px; transform:rotate(-12deg); }
+  .helmet { right:-5%; top:5px; transform:rotate(10deg); }
+  .bonfire { right:-3%; bottom:4px; transform:rotate(8deg); }
+  .grass-block { left:-5%; bottom:0; transform:rotate(-8deg); }
+  .handheld { position:absolute; inset:45px 0 0; z-index:1; }
+  .handheld :global(.interest-model) { height:200px; }
+</style>

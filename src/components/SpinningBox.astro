@@ -1,0 +1,355 @@
+---
+const { shape = 'frame' } = Astro.props;
+---
+<div class:list={['space-box', { 'space-chip': shape === 'chip' }]} data-space-box data-shape={shape} aria-hidden={shape === 'chip' ? 'true' : undefined} role={shape === 'chip' ? undefined : 'group'} tabindex={shape === 'chip' ? undefined : '0'} aria-label={shape === 'chip' ? undefined : 'Interactive portrait of Carlos Deleon. Drag or use arrow keys to turn and discover the photo on the back; release to return.'}>
+  <svg class="box-fallback" viewBox="0 0 360 360" fill="none">
+    {shape === 'chip' ? <g transform="translate(180 180) rotate(-20)"><ellipse rx="105" ry="85" fill="#25468c" stroke="#f2eee5" stroke-width="14" stroke-dasharray="20 24" /><ellipse rx="80" ry="64" fill="#111a2c" stroke="#f2eee5" stroke-width="7" /></g> : <g><rect x="94" y="64" width="172" height="232" rx="3" fill="#25468c" stroke="#b6caff" /><rect x="108" y="78" width="144" height="204" fill="#111a2c" stroke="#94b0ff" /><svg x="108" y="78" width="144" height="204" viewBox="22 15 128 178" preserveAspectRatio="xMidYMid slice"><image href="/images/portraits/carlos-upscaled-v1.png" x="0" y="0" width="271" height="339" /></svg></g>}
+  </svg>
+  {shape !== 'chip' && <><template data-frame-front><svg xmlns="http://www.w3.org/2000/svg" viewBox="22 15 128 178" preserveAspectRatio="xMidYMid slice" width="180" height="250"><image href="/images/portraits/carlos-upscaled-v1.png" x="0" y="0" width="271" height="339" /></svg></template><template data-frame-back><svg xmlns="http://www.w3.org/2000/svg" viewBox="65 170 252 350" preserveAspectRatio="xMidYMid slice" width="180" height="250"><image href="/images/portraits/wolf-kane.jpeg" x="0" y="0" width="371" height="1080" /></svg></template></>}
+</div>
+
+<script>
+  for (const host of document.querySelectorAll('[data-space-box]')) {
+  if (host instanceof HTMLElement) {
+    const start = async () => {
+      let photoRenderer;
+      try {
+        const THREE = await import('three');
+        if (!host.isConnected) return;
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+        camera.position.z = 7;
+        if (host.dataset.shape === 'frame') camera.zoom = 1.3;
+        let renderer;
+        let usingSvg = false;
+        try {
+          renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true });
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+        } catch (error) {
+          console.warn('WebGL unavailable; using the Three.js SVG renderer.', error);
+          const { SVGRenderer } = await import('three/addons/renderers/SVGRenderer.js');
+          renderer = new SVGRenderer();
+          renderer.setClearColor(0x050505);
+          usingSvg = true;
+        }
+        host.dataset.renderer = usingSvg ? 'svg' : 'webgl';
+        const photoPanels = [];
+        const photoTextures = [];
+        const photoNormal = new THREE.Vector3();
+        const photoPosition = new THREE.Vector3();
+        const towardCamera = new THREE.Vector3();
+        const photoRotation = new THREE.Quaternion();
+        const render = () => {
+          scene.updateMatrixWorld(true);
+          // CSS3D has no shared depth buffer with the solid frame. Explicitly
+          // hide rear-facing and grazing photo panels so they cannot bleed
+          // through the frame's sides when it is turned edge-on.
+          for (const photo of photoPanels) {
+            photo.getWorldQuaternion(photoRotation);
+            photoNormal.set(0, 0, 1).applyQuaternion(photoRotation);
+            photo.getWorldPosition(photoPosition);
+            towardCamera.copy(camera.position).sub(photoPosition).normalize();
+            photo.element.style.visibility = photoNormal.dot(towardCamera) > 0 ? 'visible' : 'hidden';
+          }
+          renderer.render(scene, camera);
+          photoRenderer?.render(scene, camera);
+        };
+        const isChip = host.dataset.shape === 'chip';
+        const geometry = isChip ? new THREE.CylinderGeometry(1.2, 1.2, 0.26, 64) : new THREE.BoxGeometry(2.1, 2.8, 0.12);
+        const material = usingSvg
+          ? new THREE.MeshBasicMaterial({ color: 0x25468c, transparent: true, opacity: 0.65 })
+          : new THREE.MeshStandardMaterial({ color: 0x25468c, roughness: 0.45, metalness: 0.3, transparent: true, opacity: 0.65 });
+        const box = new THREE.Group();
+        box.add(new THREE.Mesh(geometry, material));
+        const edges = new THREE.EdgesGeometry(geometry);
+        const edgeMaterial = new THREE.LineBasicMaterial({ color: 0xb6caff });
+        material.transparent = false;
+        material.opacity = 1;
+        const detailMaterial = (color) => usingSvg
+          ? new THREE.MeshBasicMaterial({ color })
+          : new THREE.MeshStandardMaterial({ color, roughness: 0.55, metalness: 0.2 });
+        if (isChip) {
+          const ivory = detailMaterial(0xf2eee5);
+          const navy = detailMaterial(0x111a2c);
+          // Each ivory insert wraps from the front face across the rim to the back.
+          const stripeShape = new THREE.Shape();
+          stripeShape.absarc(0, 0, 1.205, -0.09, 0.09, false);
+          stripeShape.absarc(0, 0, 0.93, 0.09, -0.09, true);
+          stripeShape.closePath();
+          const stripeGeometry = new THREE.ExtrudeGeometry(stripeShape, { depth: 0.3, bevelEnabled: false, curveSegments: 6 });
+          stripeGeometry.rotateX(-Math.PI / 2);
+          stripeGeometry.translate(0, -0.15, 0);
+          for (let i = 0; i < 12; i++) {
+            const angle = i * Math.PI / 6;
+            const stripe = new THREE.Mesh(stripeGeometry, ivory);
+            stripe.rotation.y = -angle;
+            box.add(stripe);
+          }
+          box.add(new THREE.Mesh(new THREE.CylinderGeometry(0.87, 0.87, 0.28, 64), navy));
+          const ringGeometry = new THREE.TorusGeometry(0.903, 0.045, 12, 64);
+          for (const side of [-1, 1]) {
+            const ring = new THREE.Mesh(ringGeometry, ivory);
+            ring.rotation.x = Math.PI / 2;
+            ring.position.y = side * 0.145;
+            box.add(ring);
+          }
+          box.rotation.set(1.05, 0.25, -0.2);
+        } else {
+          box.add(new THREE.LineSegments(edges, edgeMaterial));
+          const insetGeometry = new THREE.BoxGeometry(1.8, 2.5, 0.02);
+          const inset = new THREE.Mesh(insetGeometry, detailMaterial(0x111a2c));
+          inset.position.z = 0.075;
+          box.add(inset);
+          const insetEdges = new THREE.LineSegments(new THREE.EdgesGeometry(insetGeometry), edgeMaterial);
+          insetEdges.position.copy(inset.position);
+          box.add(insetEdges);
+          const verticalRail = new THREE.BoxGeometry(0.15, 2.8, 0.18);
+          const horizontalRail = new THREE.BoxGeometry(1.8, 0.15, 0.18);
+          for (const side of [-1, 1]) {
+            const vertical = new THREE.Mesh(verticalRail, material);
+            vertical.position.set(side * 0.975, 0, 0.03);
+            const horizontal = new THREE.Mesh(horizontalRail, material);
+            horizontal.position.set(0, side * 1.325, 0.03);
+            box.add(vertical, horizontal);
+          }
+          if (!usingSvg) {
+            // Native textured faces share the frame's depth buffer, so photos
+            // stay visible at oblique angles and solid sides occlude them.
+            const loader = new THREE.TextureLoader();
+            for (const side of ['front', 'back']) {
+              const front = side === 'front';
+              const texture = await loader.loadAsync(front
+                ? '/images/portraits/carlos-upscaled-v1.png'
+                : '/images/portraits/wolf-kane.jpeg');
+              photoTextures.push(texture);
+              if (!host.isConnected) {
+                photoTextures.forEach((item) => item.dispose());
+                return;
+              }
+              const [x, y, width, height] = front ? [22, 15, 128, 178] : [65, 170, 252, 350];
+              const sourceWidth = front ? 271 : texture.image.naturalWidth;
+              const sourceHeight = front ? 339 : texture.image.naturalHeight;
+              texture.repeat.set(width / sourceWidth, height / sourceHeight);
+              texture.offset.set(x / sourceWidth, 1 - (y + height) / sourceHeight);
+              texture.colorSpace = THREE.SRGBColorSpace;
+              texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
+              const photo = new THREE.Mesh(
+                new THREE.PlaneGeometry(1.8, 2.5),
+                new THREE.MeshBasicMaterial({ map: texture, toneMapped: false })
+              );
+              photo.position.z = front ? .09 : -.075;
+              if (!front) photo.rotation.y = Math.PI;
+              box.add(photo);
+            }
+          } else {
+          const { CSS3DRenderer, CSS3DObject } = await import('three/addons/renderers/CSS3DRenderer.js');
+          if (!host.isConnected) return;
+          photoRenderer = new CSS3DRenderer();
+          photoRenderer.domElement.className = 'frame-photo-layer';
+          photoRenderer.domElement.setAttribute('aria-hidden', 'true');
+          for (const side of ['front', 'back']) {
+            const template = host.querySelector(`[data-frame-${side}]`);
+            if (!(template instanceof HTMLTemplateElement)) continue;
+            const panel = document.createElement('div');
+            Object.assign(panel.style, { width: '180px', height: '250px', overflow: 'hidden', backfaceVisibility: 'hidden', pointerEvents: 'none', background: '#111a2c' });
+            panel.append(template.content.cloneNode(true));
+            const photo = new CSS3DObject(panel);
+            // CSS3DObject defaults to pointerEvents:auto; preserve the frame's drag target.
+            photo.element.style.pointerEvents = 'none';
+            photo.scale.setScalar(.01);
+            photo.position.z = side === 'front' ? .09 : -.075;
+            if (side === 'back') photo.rotation.y = Math.PI;
+            box.add(photo);
+            photoPanels.push(photo);
+          }
+          host.append(photoRenderer.domElement);
+          }
+          box.rotation.set(0.04, 0, 0);
+        }
+        scene.add(box, new THREE.AmbientLight(0xffffff, 1.5));
+        const light = new THREE.DirectionalLight(0xc9d8ff, 4);
+        light.position.set(3, 4, 5);
+        scene.add(light);
+        host.append(renderer.domElement);
+        host.classList.add('is-ready');
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        let visible = true;
+        let lastTime = 0;
+        let frame = 0;
+        let elapsed = 0;
+        let yawOffset = 0;
+        let pitchOffset = 0;
+        let drag = null;
+        const heldKeys = new Set();
+        const events = new AbortController();
+        const applyFrameRotation = () => {
+          box.rotation.set(0.04 + pitchOffset, (reducedMotion.matches ? 0 : Math.sin(elapsed * 0.65) * 0.22) + yawOffset, 0);
+        };
+        const resetFrame = () => {
+          // Wrap complete turns so the frame takes the shortest path home.
+          yawOffset = Math.atan2(Math.sin(yawOffset), Math.cos(yawOffset));
+          pitchOffset = Math.atan2(Math.sin(pitchOffset), Math.cos(pitchOffset));
+          if (reducedMotion.matches) {
+            yawOffset = 0;
+            pitchOffset = 0;
+          }
+          applyFrameRotation();
+          render();
+        };
+        if (!isChip) {
+          host.addEventListener('pointerdown', (event) => {
+            if (event.button !== 0 || !event.isPrimary || drag) return;
+            host.focus({ preventScroll: true });
+            drag = { id: event.pointerId, x: event.clientX, y: event.clientY, yaw: yawOffset, pitch: pitchOffset };
+            host.setPointerCapture(event.pointerId);
+            host.classList.add('is-dragging');
+          }, { signal: events.signal });
+          host.addEventListener('pointermove', (event) => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const sensitivity = Math.PI * 2 / Math.max(host.clientWidth, 240);
+            yawOffset = drag.yaw + (event.clientX - drag.x) * sensitivity;
+            pitchOffset = drag.pitch + (event.clientY - drag.y) * sensitivity;
+            applyFrameRotation();
+            render();
+          }, { signal: events.signal });
+          const releaseDrag = (event) => {
+            if (!drag || event.pointerId !== drag.id) return;
+            const id = drag.id;
+            drag = null;
+            host.classList.remove('is-dragging');
+            if (host.hasPointerCapture(id)) host.releasePointerCapture(id);
+            resetFrame();
+          };
+          for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) host.addEventListener(type, releaseDrag, { signal: events.signal });
+          host.addEventListener('keydown', (event) => {
+            if (!['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Escape'].includes(event.key)) return;
+            event.preventDefault();
+            if (event.key === 'Escape') {
+              heldKeys.clear();
+              if (drag) releaseDrag({ pointerId: drag.id });
+              resetFrame();
+              return;
+            }
+            heldKeys.add(event.key);
+            if (event.key === 'ArrowLeft') yawOffset -= 0.2;
+            if (event.key === 'ArrowRight') yawOffset += 0.2;
+            if (event.key === 'ArrowUp') pitchOffset -= 0.2;
+            if (event.key === 'ArrowDown') pitchOffset += 0.2;
+            applyFrameRotation();
+            render();
+          }, { signal: events.signal });
+          host.addEventListener('keyup', (event) => {
+            heldKeys.delete(event.key);
+            if (!heldKeys.size) resetFrame();
+          }, { signal: events.signal });
+          host.addEventListener('blur', () => {
+            heldKeys.clear();
+            if (drag) releaseDrag({ pointerId: drag.id });
+            resetFrame();
+          }, { signal: events.signal });
+        }
+        const resize = () => {
+          const { width, height } = host.getBoundingClientRect();
+          if (!width || !height) return;
+          renderer.setSize(width, height);
+          photoRenderer?.setSize(width, height);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+          render();
+        };
+        const animate = (time) => {
+          const delta = lastTime ? Math.min((time - lastTime) / 1000, 0.05) : 0;
+          lastTime = time;
+          if (isChip) {
+            box.rotation.y += delta * 0.22;
+            box.rotation.z += delta * 0.08;
+          } else {
+            if (!drag && !heldKeys.size) {
+              elapsed += delta;
+              const decay = Math.exp(-6 * delta);
+              yawOffset *= decay;
+              pitchOffset *= decay;
+            }
+            applyFrameRotation();
+          }
+          render();
+          frame = requestAnimationFrame(animate);
+        };
+        const updateMotion = () => {
+          cancelAnimationFrame(frame);
+          lastTime = 0;
+          const running = visible && !document.hidden && !reducedMotion.matches;
+          host.dataset.motion = reducedMotion.matches ? 'reduced' : running ? 'running' : 'paused';
+          if (running) frame = requestAnimationFrame(animate);
+          render();
+        };
+        const resizeObserver = new ResizeObserver(resize);
+        resizeObserver.observe(host);
+        const visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          updateMotion();
+        });
+        visibilityObserver.observe(host);
+        reducedMotion.addEventListener('change', updateMotion);
+        document.addEventListener('visibilitychange', updateMotion);
+        resize();
+        updateMotion();
+        window.addEventListener('pagehide', (event) => {
+          if (event.persisted) return;
+          cancelAnimationFrame(frame);
+          resizeObserver.disconnect();
+          visibilityObserver.disconnect();
+          reducedMotion.removeEventListener('change', updateMotion);
+          events.abort();
+          document.removeEventListener('visibilitychange', updateMotion);
+          photoTextures.forEach((texture) => texture.dispose());
+          edges.dispose();
+          edgeMaterial.dispose();
+          const disposed = new Set();
+          box.traverse((object) => {
+            if (object instanceof THREE.Mesh || object instanceof THREE.LineSegments) {
+              for (const resource of [object.geometry, ...[].concat(object.material)]) {
+                if (!disposed.has(resource)) {
+                  resource.dispose();
+                  disposed.add(resource);
+                }
+              }
+            }
+          });
+          photoRenderer?.domElement.remove();
+          if ('dispose' in renderer) renderer.dispose();
+        }, { once: true });
+      } catch (error) {
+        photoRenderer?.domElement.remove();
+        host.classList.remove('is-ready');
+        host.dataset.renderer = 'static';
+        console.warn('Unable to initialize the portfolio 3D object.', error);
+        // The static box remains visible when WebGL is unavailable.
+      }
+    };
+    const loader = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        loader.disconnect();
+        void start();
+      }
+    });
+    loader.observe(host);
+  }
+  }
+</script>
+
+<style>
+  .space-box { width: 100%; min-width: 0; height: 390px; pointer-events: none; position: relative; }
+  .space-chip { height: 320px; }
+  .space-box[data-shape="frame"] { pointer-events: auto; touch-action: pan-y; }
+  .space-box[data-shape="frame"].is-ready { cursor: grab; }
+  .space-box[data-shape="frame"].is-dragging { cursor: grabbing; }
+  .space-box:focus-visible { outline: 2px solid #94b0ff; outline-offset: 4px; border-radius: 12px; }
+  .space-box :global(.frame-photo-layer) { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .space-box[data-shape="frame"] .box-fallback > g { transform: translate(-54px, -54px) scale(1.3); }
+  .box-fallback { width: 100%; height: 100%; }
+  .is-ready .box-fallback { display: none; }
+  .space-box :global(canvas) { display: block; width: 100%; height: 100%; }
+  .space-box :global(svg:not(.box-fallback)) { display: block; width: 100%; height: 100%; background: transparent !important; }
+  @media (max-width: 760px) { .space-box { height: 280px; } }
+</style>

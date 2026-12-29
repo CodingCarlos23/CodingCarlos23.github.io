@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.astro/
+.env
+.env.*
+!.env.example
+
+# Local-only originals and legacy material; never commit or deploy.
+/archive/
+/Me.jpg
+/Wolf Kane.jpeg

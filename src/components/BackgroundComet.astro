@@ -1,0 +1,72 @@
+<div class="comet-layer" data-background-comet aria-hidden="true">
+  <svg class="comet-visitor" viewBox="0 0 240 90" fill="none">
+    <defs>
+      <linearGradient id="comet-tail" x1="10" y1="45" x2="215" y2="45" gradientUnits="userSpaceOnUse"><stop stop-color="#709fff" stop-opacity="0" /><stop offset=".65" stop-color="#9cc6ff" stop-opacity=".25" /><stop offset="1" stop-color="#e2f3ff" stop-opacity=".8" /></linearGradient>
+
+    </defs>
+    <path d="M5 8Q97 27 214 39L217 52Q112 55 8 80Q106 43 5 8Z" fill="url(#comet-tail)" />
+    <path d="M5 59Q122 36 214 44M35 24Q138 37 214 44M52 68Q142 48 214 46" stroke="url(#comet-tail)" stroke-width="2" stroke-linecap="round" />
+    <g class="comet-sparkles" fill="#e5eeff">
+      <path class="tail-spark" style="--spark-delay:0s" d="m71 39 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z" />
+      <path class="tail-spark" style="--spark-delay:-.7s" d="m122 47 1-3 1 3 3 1-3 1-1 3-1-3-3-1Z" />
+      <path class="tail-spark" style="--spark-delay:-1.3s" d="m165 39 1-2 1 2 2 1-2 1-1 2-1-2-2-1Z" />
+      <circle class="tail-spark" style="--spark-delay:-.3s" cx="97" cy="52" r=".9" />
+      <circle class="tail-spark" style="--spark-delay:-1.6s" cx="147" cy="43" r="1" />
+      <circle class="tail-spark" style="--spark-delay:-1s" cx="184" cy="49" r=".8" />
+    </g>
+    <g stroke="#dce6ef" stroke-width=".85" stroke-linejoin="round">
+      <path d="m202 35 9-4 11 5 5 10-6 10-11 3-10-7-3-9Z" fill="#142239" />
+      <path d="m202 35 7 9 2-13 7 13 4-8M197 43l12 1-9 8 18-8 9 2-9 10-8 3-1-15 12 12M202 35l16 9-8 15" />
+    </g>
+  </svg>
+  <svg class="iss-visitor" viewBox="-18 -18 276 146" fill="none">
+    <g transform="rotate(-12 120 55)" stroke-linejoin="round">
+      <g fill="#1b365c" stroke="#7e9dc8" stroke-width="1.2">
+        <path d="M18 12h31v36H18ZM18 62h31v36H18ZM62 12h31v36H62ZM62 62h31v36H62ZM147 12h31v36h-31ZM147 62h31v36h-31ZM191 12h31v36h-31ZM191 62h31v36h-31Z" />
+        <path d="M28 12v36m11-36v36M28 62v36m11-36v36M72 12v36m11-36v36M72 62v36m11-36v36M157 12v36m11-36v36M157 62v36m11-36v36M201 12v36m11-36v36M201 62v36m11-36v36M18 24h31m-31 12h31M18 74h31m-31 12h31M62 24h31m-31 12h31M62 74h31m-31 12h31M147 24h31m-31 12h31M147 74h31m-31 12h31M191 24h31m-31 12h31M191 74h31m-31 12h31" stroke-width=".5" />
+      </g>
+      <path d="M12 53h216v5H12Z" fill="#a7b3c2" stroke="#d3d9df" />
+      <path d="m20 53 12 5 14-5 14 5 14-5 14 5 14-5m35 0 14 5 14-5 14 5 14-5 14 5 14-5" stroke="#536580" stroke-width=".7" />
+      <g fill="#c3c9cf" stroke="#eef0e6" stroke-width="1">
+        <rect x="112" y="26" width="15" height="53" rx="5" />
+        <rect x="99" y="47" width="42" height="16" rx="5" />
+        <rect x="115" y="79" width="9" height="12" rx="3" />
+      </g>
+      <path d="M119 26v-9m-5 0h10m5 29 8-12 13-1" stroke="#d5deeb" stroke-width="1.5" />
+      <circle class="iss-beacon-glow" cx="120" cy="18" r="5" fill="#ff4e56" opacity=".3" />
+      <circle class="iss-beacon" cx="120" cy="18" r="1.8" fill="#ff5c64" />
+    </g>
+  </svg>
+</div>
+<script>
+  for(const layer of document.querySelectorAll('[data-background-comet]')) {
+    const update=()=>layer.setAttribute('data-hidden',String(document.hidden));
+    document.addEventListener('visibilitychange',update);update();
+    window.addEventListener('pagehide',(event)=>{if(!event.persisted)document.removeEventListener('visibilitychange',update);},{once:true});
+  }
+</script>
+<style>
+  .comet-layer { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:-1; }
+  .comet-visitor { position:absolute; width:180px; height:68px; left:0; top:23%; opacity:0; animation:comet-pass 60s linear 8s infinite; }
+  .iss-visitor { position:absolute; width:144px; height:76px; left:0; top:58%; opacity:0; animation:iss-pass 83s linear 29s infinite; }
+  .iss-beacon, .iss-beacon-glow { animation:beacon-blink 2.4s steps(1,end) infinite; }
+  @keyframes beacon-blink { 0%, 14% { opacity:1; } 15%, 100% { opacity:0; } }
+  @keyframes iss-pass {
+    0% { transform:translateX(calc(100vw + 150px)); opacity:0; }
+    1% { opacity:.6; }
+    20% { opacity:.6; }
+    22%, 100% { transform:translateX(-160px); opacity:0; }
+  }
+  .tail-spark { opacity:.15; transform-box:fill-box; transform-origin:center; animation:tail-twinkle 2.1s ease-in-out var(--spark-delay) infinite; }
+  @keyframes tail-twinkle { 0%,100% { opacity:.12; transform:scale(.65); } 45% { opacity:.85; transform:scale(1.15); } }
+  [data-hidden="true"] .tail-spark { animation-play-state:paused; }
+  @keyframes comet-pass {
+    0% { transform:translateX(-200px); opacity:0; }
+    1% { opacity:.45; }
+    11% { opacity:.45; }
+    13% { transform:translateX(calc(100vw + 200px)); opacity:0; }
+    100% { transform:translateX(calc(100vw + 200px)); opacity:0; }
+  }
+  [data-hidden="true"] .comet-visitor, [data-hidden="true"] .iss-visitor, [data-hidden="true"] .iss-beacon, [data-hidden="true"] .iss-beacon-glow { animation-play-state:paused; }
+  @media(prefers-reduced-motion:reduce) { .comet-layer { display:none; } }
+</style>

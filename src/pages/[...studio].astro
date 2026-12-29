@@ -1,0 +1,7 @@
+---
+import Studio from '../dev/Studio.astro';
+export function getStaticPaths() {
+  return import.meta.env.DEV ? [{ params: { studio: 'studio' } }] : [];
+}
+---
+<Studio />
